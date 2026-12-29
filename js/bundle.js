@@ -314,6 +314,22 @@
     }
     return node;
   }
+  function coverArt(parent, key, x, y, w, h, radius = 0, focusY = 0.5) {
+    const [, , , sw, sh] = frames[key], scale = Math.max(w / sw, h / sh);
+    const clip = new Laya.Sprite();
+    clip.size(w, h);
+    clip.pos(x, y);
+    clip.mouseEnabled = false;
+    parent.addChild(clip);
+    clip.scrollRect = new Laya.Rectangle(0, 0, w, h);
+    sprite(clip, key, (w - sw * scale) / 2, (h - sh * scale) * focusY, sw * scale, sh * scale);
+    if (radius) {
+      const mask = new Laya.Sprite();
+      mask.graphics.drawRoundRect(0, 0, w, h, radius, radius, radius, radius, "#fff");
+      clip.mask = mask;
+    }
+    return clip;
+  }
   function print(parent, key, x, y, w, h, shadow = false) {
     const [, , , sw, sh] = frames[key], scale = Math.min(w / sw, h / sh);
     const fw = sw * scale, fh = sh * scale;
@@ -357,14 +373,6 @@
     const t = centered(parent, value, x, y, w, size, ink2, true, h);
     t.wordWrap = false;
     if (t.textWidth > w) t.fontSize = Math.max(10, Math.floor(size * w / t.textWidth));
-    return t;
-  }
-  function ribbon(parent, title, x, y, w) {
-    const h = w * 0.405;
-    sprite(parent, "ribbon", x, y, w, h);
-    const t = fitLabel(parent, title, x + w * 0.18, y + h * 0.13, w * 0.64, h * 0.55, Math.round(w * 0.11), "#fffdf8");
-    t.stroke = 2;
-    t.strokeColor = "#d24c59";
     return t;
   }
   function plate(parent, x, y, w, h, fill = "#fff9ef", edge = "#f0c49e", radius = 18) {
@@ -461,7 +469,7 @@
       cap.strokeColor = "#cb4c45";
     }
     if (cap.textWidth > w - 17) cap.fontSize = Math.max(10, Math.floor(size * (w - 17) / cap.textWidth));
-    if (name === "claim-all" && label.startsWith("一键")) {
+    if (name === "claim-all" && style === "action" && label.startsWith("一键")) {
       const x2 = 16, top = Math.floor((h - 29) / 2);
       const mark = new Laya.Sprite();
       mark.mouseEnabled = false;
@@ -472,7 +480,7 @@
       for (const off of [-5, 5]) g.drawCircle(x2 + 15 + off, top + 4, 5, null, "#fff9f0", 2);
       cap.x = 49;
       cap.width = w - 61;
-      cap.fontSize = Math.min(23, Math.floor(cap.width / label.length));
+      cap.fontSize = Math.min(21, Math.floor(cap.width / label.length));
       rays(b, w - 23, 6);
     }
     return b;
@@ -1336,7 +1344,7 @@
   };
 
   // src/generated/Catalog.ts
-  var CATALOG = { "groups": { "boot": ["ui-shadow-v161.png"], "room_0": ["comic-room-0-v176.webp"], "room_lamp": ["room-interior-lamp-v103.webp"], "room_1": ["comic-room-1-v176.webp"], "room_2": ["comic-room-2-v176.webp"], "topic_cat": ["peach-cat.webp"], "topic_pose": ["peach-pose.webp"], "topic_dance": ["peach-dance.webp"], "topic_stage": ["topic-stage-v161.webp"], "camera_stage": ["camera-stage-v161.webp"], "comic": ["comic-creator-v170.webp", "comic-idle-v176.webp", "creator-sans-v170.ttf"], "comic_icons": ["comic-abilities-v170.webp"], "comic_feed": ["comic-feed-sunk-v172.webp", "comic-feed-steady-v172.webp", "comic-feed-stopped-v172.webp"], "reference_feed": ["ref-burst-v173.webp", "ref-button-v173.webp", "ref-close-v173.webp", "ref-fans-v173.webp", "ref-hand-v173.webp", "ref-headline-push-v173.webp", "ref-headline-viral-v173.webp", "ref-heart-v173.webp", "ref-hero-push-v173.webp", "ref-hero-viral-v173.webp", "ref-paper-viral-v176.webp", "creator-numbers-v173.ttf", "ref-photo-frame-v175.webp", "ref-pin-v175.webp", "ref-heading-paper-v175.webp", "ref-back-v175.webp", "ref-digits-push-v175.webp", "ref-digits-viral-v175.webp", "ref-state-sunk-v176.webp", "ref-state-steady-v176.webp", "ref-state-push-v176.webp", "ref-state-viral-v176.webp", "ref-state-stopped-v176.webp", "ref-brush-underline-v176.webp", "ref-button-rays-v176.webp"], "reference_hud": ["ref-avatar-ink-v175.webp", "ref-coin-v174.webp", "ref-resource-matte-v175.webp", "ref-fans-v173.webp", "ref-stats-paper-v175.webp", "creator-numbers-v173.ttf", "ref-button-v173.webp"], "task_reward": ["ref-close-v173.webp", "ref-task-hero-v178.webp", "ref-task-paper-v178.webp", "ref-task-brush-v178.webp"], "milestone_reward": ["ref-close-v173.webp", "ref-digits-push-v175.webp", "ref-milestone-hero-v178.webp", "ref-milestone-paper-v178.webp", "ref-milestone-burst-v178.webp", "ref-photo-frame-v175.webp"], "task_screen": ["ref-task-screen-hero-v178.webp", "ref-task-notebook-v178.webp", "ref-heading-paper-v175.webp", "ref-pin-v175.webp", "ref-back-v175.webp", "ref-task-icons-v178.webp"], "home_ui": ["morning-action.webp", "morning-avatar.webp", "morning-bubble.webp", "morning-camera.webp", "morning-cat.webp", "morning-coin.webp", "morning-drink.webp", "morning-equipment.webp", "morning-fans.webp", "morning-gold.webp", "morning-growth.webp", "morning-hand.webp", "morning-hero.webp", "morning-nav.webp", "morning-note.webp", "morning-phone.webp", "morning-pill.webp", "morning-settings.webp", "morning-stars.webp", "morning-works.webp", "peach-sleep.webp"], "morning_0": ["morning-room.webp"], "morning_1": ["morning-room1.webp"], "morning_2": ["morning-room2.webp"], "home_tripod": ["morning-tripod.webp"], "home_font": ["creator-sans-v170.ttf", "studio-round.ttf"], "peach_common": ["peach-paper.webp", "peach-back.webp", "peach-exit.webp", "peach-load.webp", "peach-network.webp", "morning-pill.webp", "morning-gold.webp", "morning-action.webp", "morning-coin.webp", "morning-fans.webp", "morning-growth.webp", "studio-icons.webp", "studio-stationery.webp", "studio-controls.webp", "studio-paper.webp"], "peach_phone": ["morning-camera.webp", "peach-card0.webp", "peach-card1.webp", "peach-card2.webp", "peach-ideas.webp", "peach-check.webp", "studio-pages.webp"], "peach_shoot": ["peach-stage.webp", "peach-shutter.webp", "peach-kitten.webp"], "peach_edit": ["peach-stage.webp", "peach-kitten.webp", "peach-editing.webp", "peach-star.webp", "peach-flag.webp", "peach-check.webp"], "peach_ready": ["peach-check.webp", "peach-stage.webp", "peach-kitten.webp", "peach-plane.webp"], "peach_result": ["peach-stage.webp", "peach-heart.webp", "peach-kitten.webp", "studio-book.webp", "morning-camera.webp"], "peach_live": ["peach-sunk.webp", "peach-steady.webp", "peach-push.webp", "peach-stop.webp", "peach-viral.webp", "peach-heart.webp", "studio-feed.webp", "peach-card0.webp", "peach-card1.webp", "peach-card2.webp"], "peach_growth": ["peach-grow.webp", "peach-sense.webp", "peach-luck.webp", "peach-filming.webp", "peach-editing.webp", "peach-trend.webp", "peach-persistence.webp", "peach-level.webp", "peach-emptyPot.webp", "studio-scenes.webp"], "peach_works": ["peach-album.webp", "peach-empty.webp", "studio-pages.webp", "studio-book.webp", "peach-stage.webp", "morning-camera.webp"], "peach_equipment": ["peach-gear.webp", "peach-light.webp", "peach-basic.webp", "peach-cozy.webp", "peach-lamp.webp", "peach-mic.webp", "peach-computer.webp", "peach-filming.webp", "morning-phone.webp", "morning-tripod.webp", "studio-pages.webp", "studio-scenes.webp"], "peach_tasks": ["peach-goals.webp", "peach-daily.webp", "peach-fans.webp", "peach-stamp.webp", "peach-rest.webp", "peach-sign.webp", "peach-filming.webp", "peach-star.webp", "peach-check.webp", "studio-pages.webp", "studio-book.webp"], "peach_owned_lamp": ["peach-lamp.webp"], "peach_owned_mic": ["peach-mic.webp"], "peach_owned_computer": ["peach-computer.webp"], "peach_owned_camera": ["peach-filming.webp"], "peach_splash": ["peach-load.webp"] }, "atlases": { "cat": { "file": "peach-cat.webp", "count": 24 }, "pose": { "file": "peach-pose.webp", "count": 12 }, "dance": { "file": "peach-dance.webp", "count": 24 } }, "rooms": ["morning-room.webp", "morning-room1.webp", "morning-room2.webp"] };
+  var CATALOG = { "groups": { "boot": ["ui-shadow-v161.png"], "room_0": ["comic-room-0-v176.webp"], "room_lamp": ["room-interior-lamp-v103.webp"], "room_1": ["comic-room-1-v176.webp"], "room_2": ["comic-room-2-v176.webp"], "topic_cat": ["peach-cat.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_pose": ["peach-pose.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_dance": ["peach-dance.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_stage": ["topic-stage-v161.webp"], "camera_stage": ["camera-stage-v161.webp"], "comic": ["comic-creator-v170.webp", "comic-idle-v176.webp", "creator-sans-v170.ttf"], "comic_icons": ["comic-abilities-v170.webp"], "comic_feed": ["comic-feed-sunk-v172.webp", "comic-feed-steady-v172.webp", "comic-feed-stopped-v172.webp"], "reference_feed": ["ref-burst-v173.webp", "ref-button-v173.webp", "ref-close-v173.webp", "ref-fans-v173.webp", "ref-hand-v173.webp", "ref-headline-push-v173.webp", "ref-headline-viral-v173.webp", "ref-heart-v173.webp", "ref-hero-push-v173.webp", "ref-hero-viral-v173.webp", "ref-paper-viral-v176.webp", "creator-numbers-v173.ttf", "ref-photo-frame-v175.webp", "ref-pin-v175.webp", "ref-heading-paper-v175.webp", "ref-back-v175.webp", "ref-digits-push-v175.webp", "ref-digits-viral-v175.webp", "ref-state-sunk-v176.webp", "ref-state-steady-v176.webp", "ref-state-push-v176.webp", "ref-state-viral-v176.webp", "ref-state-stopped-v176.webp", "ref-brush-underline-v176.webp", "ref-button-rays-v176.webp"], "reference_hud": ["ref-avatar-ink-v175.webp", "ref-coin-v174.webp", "ref-resource-matte-v175.webp", "ref-fans-v173.webp", "ref-stats-paper-v175.webp", "creator-numbers-v173.ttf", "ref-button-v173.webp"], "task_reward": ["ref-close-v173.webp", "ref-task-hero-v178.webp", "ref-task-paper-v178.webp", "ref-task-brush-v178.webp"], "milestone_reward": ["ref-close-v173.webp", "ref-digits-push-v175.webp", "ref-milestone-hero-v178.webp", "ref-milestone-paper-v178.webp", "ref-milestone-burst-v178.webp", "ref-photo-frame-v175.webp"], "task_screen": ["ref-task-screen-hero-v178.webp", "ref-task-notebook-v178.webp", "ref-heading-paper-v175.webp", "ref-pin-v175.webp", "ref-back-v175.webp", "ref-task-icons-v178.webp"], "home_ui": ["morning-action.webp", "morning-avatar.webp", "morning-bubble.webp", "morning-camera.webp", "morning-cat.webp", "morning-coin.webp", "morning-drink.webp", "morning-equipment.webp", "morning-fans.webp", "morning-gold.webp", "morning-growth.webp", "morning-hand.webp", "morning-hero.webp", "morning-nav.webp", "morning-note.webp", "morning-phone.webp", "morning-pill.webp", "morning-settings.webp", "morning-stars.webp", "morning-works.webp", "peach-sleep.webp"], "morning_0": ["morning-room.webp"], "morning_1": ["morning-room1.webp"], "morning_2": ["morning-room2.webp"], "home_tripod": ["morning-tripod.webp"], "home_font": ["creator-sans-v170.ttf", "studio-round.ttf"], "peach_common": ["peach-paper.webp", "peach-back.webp", "peach-exit.webp", "peach-load.webp", "peach-network.webp", "morning-pill.webp", "morning-gold.webp", "morning-action.webp", "morning-coin.webp", "morning-fans.webp", "morning-growth.webp", "studio-icons.webp", "studio-stationery.webp", "studio-controls.webp", "studio-paper.webp"], "peach_phone": ["peach-weather.webp", "morning-camera.webp", "peach-card0.webp", "peach-card1.webp", "peach-card2.webp", "peach-ideas.webp", "peach-check.webp", "studio-pages.webp"], "peach_shoot": ["peach-weather.webp", "peach-stage.webp", "peach-shutter.webp", "peach-kitten.webp"], "photo_miniatures": ["peach-filmstrip.webp"], "peach_edit": ["peach-filmstrip.webp", "peach-stageSmall.webp", "peach-stage.webp", "peach-kitten.webp", "peach-editing.webp", "peach-star.webp", "peach-flag.webp", "peach-check.webp"], "peach_ready": ["peach-check.webp", "peach-stage.webp", "peach-kitten.webp", "peach-plane.webp"], "peach_result": ["peach-stage.webp", "peach-heart.webp", "peach-kitten.webp", "studio-book.webp", "morning-camera.webp"], "peach_live": ["peach-sunk.webp", "studio-pages.webp", "peach-steady.webp", "peach-push.webp", "peach-stop.webp", "peach-viral.webp", "peach-heart.webp", "studio-feed.webp", "peach-card0.webp", "peach-card1.webp", "peach-card2.webp"], "peach_growth": ["peach-grow.webp", "peach-sense.webp", "peach-luck.webp", "peach-filming.webp", "peach-editing.webp", "peach-trend.webp", "peach-persistence.webp", "peach-level.webp", "peach-emptyPot.webp", "studio-scenes.webp"], "peach_works": ["peach-album.webp", "peach-heart.webp", "peach-kitten.webp", "peach-empty.webp", "studio-pages.webp", "studio-book.webp", "peach-stage.webp", "morning-camera.webp"], "peach_equipment": ["peach-gear.webp", "peach-light.webp", "peach-basic.webp", "peach-cozy.webp", "peach-lamp.webp", "peach-mic.webp", "peach-computer.webp", "peach-filming.webp", "morning-phone.webp", "morning-tripod.webp", "studio-pages.webp", "studio-scenes.webp"], "peach_tasks": ["peach-heart.webp", "peach-goals.webp", "peach-daily.webp", "peach-fans.webp", "peach-stamp.webp", "peach-rest.webp", "peach-finished.webp", "peach-sign.webp", "peach-wreath.webp", "peach-bronze.webp", "peach-gold.webp", "peach-silver.webp", "peach-filming.webp", "peach-star.webp", "peach-check.webp", "studio-pages.webp", "studio-book.webp"], "peach_owned_lamp": ["peach-lamp.webp"], "peach_owned_mic": ["peach-mic.webp"], "peach_owned_computer": ["peach-computer.webp"], "peach_owned_camera": ["peach-filming.webp"], "peach_splash": ["peach-load.webp"], "room_preview": ["peach-rooms.webp"] }, "atlases": { "cat": { "file": "peach-cat.webp", "count": 24 }, "pose": { "file": "peach-pose.webp", "count": 12 }, "dance": { "file": "peach-dance.webp", "count": 24 } }, "rooms": ["morning-room.webp", "morning-room1.webp", "morning-room2.webp"] };
 
   // src/Feedback.ts
   var Feedback = class {
@@ -1442,6 +1450,7 @@
 
   // src/CreatorApp.ts
   var num = displayNumber;
+  var REVEAL_GUARD_MS = 650;
   var DESC = { sense: "提升推流与爆火概率", luck: "提高稀有爆火概率", filming: "提高作品基础质量", editing: "缩短剪辑并增强加速", trend: "提升热点作品爆火概率", persistence: "降低下一条的沉没概率" };
   var CreatorApp = class {
     constructor() {
@@ -1449,6 +1458,7 @@
       this.feedback = new Feedback();
       this.renderer = new RenderGate();
       this.selectedTopic = "cat";
+      this.albumTopic = "";
       this.feed = null;
       this.feedStatus = null;
       this.feedAction = null;
@@ -1530,8 +1540,14 @@
         if (this.screen === "growth" || this.screen === "equipment") {
           const growth = this.screen === "growth";
           const heroHeight = growth ? Math.round(this.h * 0.435) - 51 : 78 + Math.min(208, Math.round(this.h * 0.245));
-          box(this.root, 0, heroHeight - 2, 390, this.h - heroHeight + 2, growth ? "#f8e8de" : "#fae7d9", 0).mouseEnabled = false;
-          sprite(this.root, growth ? "plant" : "studio", 0, 0, 390, heroHeight);
+          box(this.root, 0, heroHeight - 2, 390, this.h - heroHeight + 2, growth ? "#fff3e9a1" : "#fae7d9", 0).mouseEnabled = false;
+          const headroom = this.view.y / this.view.scale;
+          if (growth) coverArt(this.root, "plant", 0, -headroom, 390, heroHeight + headroom, 0, 0.32);
+          else if (this.h < 745) {
+            const width = Math.ceil(heroHeight * 768 / 575);
+            box(this.root, 0, 0, 390, heroHeight, "#fff0dc", 0).mouseEnabled = false;
+            coverArt(this.root, "studio", (390 - width) / 2, 0, width, heroHeight, 12, 0.5);
+          } else coverArt(this.root, "studio", 0, -headroom, 390, heroHeight + headroom, 0, 0.04);
         }
         this.root.name = "creator-game:" + this.screen;
         if (this.screen === "room") {
@@ -1539,7 +1555,7 @@
         } else {
           if (["phone", "shoot", "edit", "ready"].includes(this.screen)) this.steps();
           else if (["growth", "works", "equipment", "tasks"].includes(this.screen)) this.panelHeader();
-          const views = { phone: this.phone, shoot: this.shoot, edit: this.editView, ready: this.ready, live: this.live, result: this.result, growth: this.growth, works: this.works, equipment: this.equipment, tasks: this.tasks };
+          const views = { phone: this.phone, shoot: this.shoot, edit: this.editView, ready: this.ready, live: this.live, result: this.result, growth: this.growth, works: this.works, equipment: this.equipment, upgrade: this.roomUpgrade, tasks: this.tasks };
           views[this.screen].call(this);
         }
         this.toast = new Laya.Sprite();
@@ -1549,7 +1565,7 @@
         if (this.game.storageFailed) this.hint("进度未能保存，请检查设备存储空间");
         if (this.rewardSummary) this.rewardDialog(this.rewardSummary);
         else if (this.screen === "room" && this.game.s.studio.celebrations.length) this.promotion();
-        if (this.screen === "live" && this.viralSummary) this.viralDialog(this.viralSummary.views, this.viralSummary.fans);
+        if (this.screen === "live" && this.viralSummary) this.viralDialog(this.viralSummary.views, this.viralSummary.likes, this.viralSummary.fans);
       };
     }
     get h() {
@@ -1589,12 +1605,16 @@
         groups.push("home_ui");
         for (const e of EQUIPMENT) if (e.id !== "tripod" && this.game.s.studio.gear[e.id]) groups.push("peach_owned_" + e.id);
       }
-      if (screen === "equipment" && ROOMS[this.game.s.studio.tier + 1]) groups.push("morning_" + (this.game.s.studio.tier + 1));
+      if (screen === "upgrade") {
+        groups.push("room_preview");
+        if (this.game.s.studio.tier > 0) groups.push("morning_2");
+      }
       if (screen === "phone") groups.push("topic_" + (this.game.first ? "cat" : this.selectedTopic));
       if (["shoot", "edit", "ready", "result"].includes(screen)) groups.push("topic_" + (this.game.s.active?.topicId || "cat"));
       if (screen === "works") for (const topic of TOPICS) {
         if (this.game.s.works.some((v) => v.topicId === topic.id)) groups.push("topic_" + topic.id);
       }
+      if (this.game.s.studio.celebrations.length) groups.push("photo_miniatures");
       if (this.game.s.studio.celebrations.length) for (const work of this.game.s.works.slice(-3)) {
         if (CATALOG.atlases[work.topicId]) groups.push("topic_" + work.topicId);
         if (work.inputs && Number.isInteger(work.inputs.roomTier) && CATALOG.rooms[work.inputs.roomTier]) groups.push("morning_" + work.inputs.roomTier);
@@ -1624,18 +1644,29 @@
       box(this.root, 0, 0, 390, this.h, "#fff0d9", 0);
       const cover = Laya.loader.getRes(url("load"));
       if (cover) {
-        const w = Math.min(414, Math.max(390, (this.h - 90) * cover.width / cover.height));
-        const layer = box(this.root, 0, 0, 390, this.h - 85, "#f7dcc3", 0);
-        layer.graphics.drawImage(cover, (390 - w) / 2, 0, w, this.h - 85);
+        const fullHeight = Laya.stage.height / this.view.scale;
+        const top = -this.view.y / this.view.scale;
+        const layer = box(this.root, 0, top, 390, fullHeight, "#ffecd4", 0);
+        const factor = Math.max(390 / cover.width, fullHeight / cover.height);
+        const w = cover.width * factor, height = cover.height * factor;
+        layer.graphics.drawImage(cover, (390 - w) / 2, Math.max(-32, (fullHeight - height) * 0.33), w, height);
       }
       if (!failed) {
-        const card2 = plate(this.root, 42, this.h - 134, 306, 97, "#fff6e7", "#efc398", 40);
-        const title = fitLabel(card2, "准备中", 5, 9, 296, 38, 24);
-        rays(card2, 275, 8);
-        const track = box(card2, 28, 56, 250, 21, "#e6c6ad", 10);
+        const compact = this.h < 750;
+        const card2 = plate(this.root, 42, this.h - (compact ? 62 : 120), 306, compact ? 52 : 97, "#fff6e7", "#efc398", compact ? 24 : 40);
+        const title = fitLabel(card2, "准备中", 5, compact ? 6 : 9, compact ? 129 : 296, 38, compact ? 20 : 24);
+        const meter = new Laya.Sprite();
+        meter.mouseEnabled = false;
+        card2.addChild(meter);
+        if (compact) {
+          meter.scale(0.56, 0.56);
+          meter.pos(136, -11);
+        }
+        rays(card2, compact ? 290 : 275, compact ? 5 : 8);
+        const track = box(meter, 28, 56, 250, 21, "#e6c6ad", 10);
         const flower = (x, r) => {
           const f = new Laya.Sprite();
-          card2.addChild(f);
+          meter.addChild(f);
           f.pos(x, 66);
           for (let i = 0; i < 6; i++) {
             const a = i * Math.PI / 3;
@@ -1668,7 +1699,7 @@
       }
       const board = this.overlay("loading-backdrop", true);
       const card = sheet(board, 21, 245, 348, 370);
-      picture(card, "network", 21, -96, 306, 172);
+      picture(card, "network", 21, -161, 306, 232);
       tape(card, 23, 48, -17, "#aac36c");
       if (Laya.loader.getRes("resources/studio-controls.webp")) {
         print(card, "networkBadge", 25, 83, 298, 86);
@@ -1718,6 +1749,10 @@
       });
     }
     steps() {
+      const line = new Laya.Sprite();
+      line.name = "creation-progress";
+      line.mouseEnabled = false;
+      this.root.addChild(line);
       back(this.root, () => this.home());
       const current = ["phone", "shoot", "edit", "ready"].indexOf(this.screen);
       const topic = current === 0;
@@ -1731,10 +1766,10 @@
       for (let i = 0; i < 4; i++) {
         const w = widths[i], cx = x + w / 2;
         if (topic) {
-          if (i) for (let dx = previous + 11; dx < cx - 11; dx += 9) this.root.graphics.drawLine(dx, 47, Math.min(cx - 11, dx + 5), 47, "#c48759", 2);
-          this.root.graphics.drawCircle(cx, 47, i ? 10 : 16, "#fffaf5", "#f6dac0", 3);
-          this.root.graphics.drawCircle(cx, 47, i ? 6 : 11, i ? "#bc835e" : "#ff6b60", "#fff2e9", 2);
-        } else if (i) this.root.graphics.drawCircle(x - gap / 2, 44, 2.8, "#8a5235");
+          if (i) for (let dx = previous + 11; dx < cx - 11; dx += 9) line.graphics.drawLine(dx, 47, Math.min(cx - 11, dx + 5), 47, "#c48759", 2);
+          line.graphics.drawCircle(cx, 47, i ? 10 : 16, "#fffaf5", "#f6dac0", 3);
+          line.graphics.drawCircle(cx, 47, i ? 6 : 11, i ? "#bc835e" : "#ff6b60", "#fff2e9", 2);
+        } else if (i) line.graphics.drawCircle(x - gap / 2, 44, 2.8, "#8a5235");
         const key = i === current ? selected[i] : normal[i];
         print(this.root, key, x, topic ? 57 : 24, w, topic ? 35 : 41, true).name = "step:" + i;
         if (i === current && !topic) print(this.root, "sunburst", x + w * 0.61, 3, 29, 25);
@@ -1747,25 +1782,55 @@
       back(this.root, () => this.home());
       if (this.screen === "equipment") {
         print(this.root, "gearTitle", 57, 15, 175, 49, true);
-        chip(this.root, "pill", 254, 15, 128, 49);
-        chip(this.root, "coin", 262, 22, 34, 34);
-        fitLabel(this.root, num(this.game.s.wallet), 299, 15, 74, 49, 23);
-      } else headingStrip(this.root, this.screen === "works" ? "我的作品" : "博主能力");
+        chip(this.root, "pill", 254, 4, 128, 36);
+        chip(this.root, "coin", 262, 7, 30, 30);
+        fitLabel(this.root, num(this.game.s.wallet), 295, 4, 78, 36, 21);
+      } else if (this.screen === "works") {
+        const title = plate(this.root, 84, 12, 191, 51);
+        fitLabel(title, "我的作品", 0, 0, 191, 51, 26);
+        rays(this.root, 265, 20);
+        const label = TOPICS.find((t) => t.id === this.albumTopic)?.tag || "全部";
+        const menu = button(this.root, "album-filter", "", 282, 13, 103, 50, () => this.albumMenu());
+        menu.graphics.clear();
+        chip(menu, "pill", 0, 4, 103, 42);
+        fitLabel(menu, label, 5, 0, 74, 50, 17);
+        const caret = new Laya.Sprite();
+        caret.mouseEnabled = false;
+        menu.addChild(caret);
+        caret.graphics.drawPoly(86, 25, [-5, -3, 5, -3, 0, 4], "#834c34");
+      } else headingStrip(this.root, "博主能力");
     }
     home() {
       if (this.game.s.active) this.dialog("返回房间？", "当前作品进度会自动保存。回到房间后可继续创作。", "返回房间", () => this.go("room"), "继续创作");
       else this.go("room");
     }
-    /** Lay out a whole dialog in the reference's 390 × 780 coordinate
-     * space. Only short screens need uniform scaling. All controls retain
-     * their own live handlers and labels, including both dismiss paths. */
+    /** Tint the entire stage while keeping controls in safe-area coordinates. */
+    shade(color, name) {
+      const shade = box(this.root, 0, 0, 390, this.h, "#00000000", 0, name);
+      shade.graphics.drawRect(0, -this.view.y / this.view.scale, 390, Laya.stage.height / this.view.scale, color);
+      shade.zOrder = 150;
+      shade.mouseEnabled = true;
+      return shade;
+    }
     overlay(name, quiet = false) {
       const shade = box(this.root, 0, 0, 390, this.h, "#00000000", 0, name);
       shade.zOrder = 150;
       shade.mouseEnabled = true;
       const margin = this.view.y / this.view.scale;
       const fullHeight = Laya.stage.height / this.view.scale;
-      if (quiet && Laya.loader.getRes("resources/studio-controls.webp")) {
+      const rainy = name === "loading-backdrop";
+      const scene = quiet && (rainy || name === "dialog" && this.screen === "shoot") ? Laya.loader.getRes(url("weather")) : null;
+      if (scene) {
+        const w = scene.width / 2;
+        const k2 = Math.max(390 / (w - 2), fullHeight / scene.height);
+        const backdrop = new Laya.Sprite();
+        backdrop.mouseEnabled = false;
+        backdrop.size(390, fullHeight);
+        backdrop.pos(0, -margin);
+        backdrop.scrollRect = new Laya.Rectangle(0, 0, 390, fullHeight);
+        backdrop.graphics.drawImage(scene, 195 - w * k2 * (rainy ? 1.5 : 0.5), fullHeight - scene.height * k2, scene.width * k2, scene.height * k2);
+        shade.addChild(backdrop);
+      } else if (quiet && Laya.loader.getRes("resources/studio-controls.webp")) {
         const room = ["softRoom", "softRoom1", "softRoom2"][this.game.s.studio.tier] || "softRoom";
         const scale = Math.max(390 / 208, fullHeight / 452);
         sprite(shade, room, 195 - 104 * scale, -margin + fullHeight / 2 - 226 * scale, 208 * scale, 452 * scale);
@@ -1795,6 +1860,7 @@
     }
     dialog(title, copy, action2, accept, cancel) {
       if (this.modal) return;
+      this.clearToast();
       this.modal = true;
       this.drag = null;
       this.renderer.setStill(false);
@@ -1836,7 +1902,7 @@
         action(card, "dialog-close", "×", 303, -18, 51, 51, close);
       } else if (title === "升级成功") {
         const card = sheet(board, 15, 408, 360, 208);
-        picture(card, "level", -7, -269, 374, 270);
+        picture(card, "level", -39, -292, 438, 302);
         print(card, "levelBadge", 46, -35, 268, 104, true);
         rays(card, 43, 27);
         rays(card, 316, 27);
@@ -1869,11 +1935,21 @@
         action(card, "dialog-close", "×", 304, -18, 51, 51, close);
       } else if (title === "成长点不足") {
         const card = sheet(board, 20, 210, 350, 400);
+        const edge = [-24, -44];
+        for (let x = 103; x <= 257; x += 38) {
+          edge.push(x - 4, -44, x - 3, 7, x - 6, 10, x - 6, 15, x - 3, 18, x + 3, 18, x + 6, 15, x + 6, 10, x + 3, 7, x + 4, -44);
+        }
+        edge.push(385, -44, 385, 422, -24, 422);
+        const cut = new Laya.Sprite();
+        cut.graphics.drawPoly(0, 0, edge, "#fff");
+        card.mask = cut;
         tape(card, 12, 1, -15, "#b4cd77");
         const holes = new Laya.Sprite();
         holes.mouseEnabled = false;
         card.addChild(holes);
-        for (let x = 111; x <= 264; x += 38) holes.graphics.drawCircle(x, 7, 6, "#967766", "#fffef6", 1.5);
+        for (let x = 103; x <= 257; x += 38) {
+          holes.graphics.drawLines(x, 0, [-4, 0, -3, 7, -6, 10, -6, 15, -3, 18, 3, 18, 6, 15, 6, 10, 3, 7, 4, 0], "#e9be96", 1.25);
+        }
         print(card, "shortage", 46, 22, 260, 82);
         picture(card, "emptyPot", 10, 102, 330, 142);
         print(card, "sprig", 22, 246, 27, 26);
@@ -1894,6 +1970,7 @@
       }
     }
     settings() {
+      this.clearToast();
       if (this.modal) return;
       this.modal = true;
       this.renderer.setStill(false);
@@ -1943,6 +2020,7 @@
       };
       const start = () => this.go(s.active ? this.phase() : "phone");
       const enter = (id) => {
+        if (id === "works") this.albumTopic = "";
         if (s.active && id !== "works") {
           this.dialog("先完成当前作品", "本条作品完成结算后，就可以升级能力、购买设备或领取任务奖励。", "继续创作", () => this.go(this.phase()), "留在房间");
         } else this.go(id);
@@ -1953,7 +2031,11 @@
         shade.alpha = 0.53;
         shade.mouseEnabled = false;
       }
-      const desk = Math.round(h * (tutorial ? 0.705 : 0.58)), scale = Math.min(1, h / 804);
+      const room = Laya.loader.getRes(this.roomArt);
+      const roomH = room ? Math.max(Laya.stage.height, 390 * room.height / room.width) : Laya.stage.height;
+      const edge = Laya.stage.height / 2 + roomH * (s.studio.tier ? 0.11 : 0.09);
+      const desk = Math.round(tutorial ? h * 0.705 : (edge - this.view.y) / this.view.scale);
+      const scale = Math.min(1, h / 804);
       const heroH = Math.round((tutorial ? 376 : 309) * scale);
       const hero = art(root, "hero", 390 - heroH * 0.86, desk - heroH + 5, heroH * 0.86, heroH);
       hero.name = "room-hero";
@@ -1973,6 +2055,14 @@
       const pw = tutorial ? 114 : 86, ph = (tutorial ? 154 : 109) * scale;
       art(root, "stars", px - 34, py - 9, pw + 69, ph + 26);
       if (s.studio.gear.tripod) art(root, "tripod", 133, py + 70 * scale, 104, 92 * scale);
+      else {
+        const shade = new Laya.Sprite();
+        shade.mouseEnabled = false;
+        root.addChild(shade);
+        shade.pos(px + pw * 0.5, py + ph - 5);
+        shade.scale(1, 0.17);
+        for (const r of [pw * 0.57, pw * 0.47, pw * 0.37]) shade.graphics.drawCircle(0, 0, r, "#60231b30");
+      }
       const phone = hit("phone-object", px, py, pw, ph, start);
       art(phone, "phone", 0, 0, pw, ph);
       if (tutorial) {
@@ -1981,7 +2071,7 @@
         root.addChild(dot);
         dot.pos(px + 79, py + ph * 0.71);
         for (const r of [16, 27]) dot.graphics.drawCircle(0, 0, r, null, "#fff9e6", 4);
-        print(root, "tapFinger", px + 68, py + ph * 0.61, 78, 87);
+        print(root, "tapFinger", px + 68, py + ph * 0.61 - Math.max(0, (774 - h) * 0.19), 78, 87);
       }
       const badge = art(root, "pill", 30, 11, 136, 52);
       badge.name = "player-badge";
@@ -1996,7 +2086,7 @@
         value.wordWrap = false;
       }
       art(hit("settings", 338, 12, 48, 48, () => this.settings()), "settings", 2, 2, 44, 44);
-      const actionW = tutorial ? 264 : 248, actionH = tutorial ? 90 : 80;
+      const actionW = tutorial ? 264 : 254, actionH = tutorial ? 90 : 80;
       const action2 = hit("phone", (390 - actionW) / 2, tutorial ? h - 130 : Math.min(h * 0.75 - actionH / 2, h - 174), actionW, actionH, start);
       if (!tutorial) action2.graphics.drawPoly(actionW / 2, 5, [-20, 0, 0, -23, 20, 0], "#ff8277", "#fff9ee", 5);
       if (s.active) {
@@ -2031,10 +2121,26 @@
     }
     phone() {
       const h = this.h, topic = this.game.first ? "cat" : this.selectedTopic;
-      const top = 92, photoH = Math.min(269, Math.round(h * 0.318)), y = top + photoH;
-      const cardTop = y + 76, cardH = Math.min(222, h - 127 - cardTop);
-      const offset = Math.max(0, (h - 127 - cardTop - cardH) * 0.3);
-      sprite(this.root, "thought", 0, top, 390, photoH).name = "phone-portrait";
+      const top = 98, photoH = Math.min(288, Math.round(h * 0.329)), y = top + photoH;
+      const cardTop = y + 71, cardH = Math.min(212, h - 127 - cardTop);
+      const offset = Math.max(0, (h - 127 - cardTop - cardH) * 0.44);
+      const scene = new Laya.Sprite();
+      scene.size(390, y);
+      scene.scrollRect = new Laya.Rectangle(0, 0, 390, y);
+      scene.name = "phone-portrait";
+      scene.mouseEnabled = false;
+      this.root.addChildAt(scene, 0);
+      const inset = this.view.y / this.view.scale;
+      scene.pos(0, -inset);
+      scene.size(390, y + inset);
+      scene.scrollRect = new Laya.Rectangle(0, 0, 390, y + inset);
+      const full = Math.max(390, y + inset);
+      picture(scene, "ideas", 0, (y + inset - full) * 0.7, 390, full, true);
+      if (y < 364) {
+        const progress3 = this.root.getChildByName("creation-progress");
+        progress3.y = -21;
+        for (let i = 0; i < 4; i++) this.root.getChildByName("step:" + i).y -= 21;
+      }
       box(this.root, 0, y - 1, 390, h - y + 1, "#fcebdc", 0).mouseEnabled = false;
       print(this.root, "fastStart", 8, y - 3, 374, 70, true);
       TOPICS.forEach((t, i) => {
@@ -2047,35 +2153,38 @@
         b.alpha = 1;
         sheet(b, 0, 0, 119, cardH).mouseEnabled = false;
         const art = ["coverCat", "coverPose", "coverDance"][i];
-        const portrait = sprite(b, art, 6, 6, 107, cardH - 57, 13);
+        const [, , , tw, th] = frames[art];
+        const ratio = Math.min(107 / tw, (cardH - 57) / th);
+        const w = tw * ratio, h2 = th * ratio;
+        const portrait = sprite(b, art, (119 - w) / 2, 6 + (cardH - 57 - h2) / 2, w, h2, 13);
         portrait.alpha = available ? 1 : 0.7;
         if (art === "coverDance") {
           const mask = portrait.mask;
           mask.graphics.clear();
-          const w = 107 / 132, h2 = (cardH - 57) / 189;
+          const w2 = ratio, h3 = ratio;
           mask.graphics.drawPoly(0, 0, [
             0,
             0,
-            89 * w,
+            89 * w2,
             0,
-            91 * w,
-            13 * h2,
-            98 * w,
-            25 * h2,
-            108 * w,
-            33 * h2,
-            123 * w,
-            36 * h2,
-            132 * w,
-            36 * h2,
-            132 * w,
-            189 * h2,
+            91 * w2,
+            13 * h3,
+            98 * w2,
+            25 * h3,
+            108 * w2,
+            33 * h3,
+            123 * w2,
+            36 * h3,
+            132 * w2,
+            36 * h3,
+            132 * w2,
+            189 * h3,
             0,
-            189 * h2
+            189 * h3
           ], "#fff");
         }
         centered(b, t.tag, 0, cardH - 50, 119, 20, ink, true, 27);
-        centered(b, available ? t.heat ? "热度 +" + t.heat : "随心记录" : "首创后开放", 0, cardH - 29, 119, 12, palette.muted, true, 20);
+        centered(b, available ? t.heat ? "热度 +" + t.heat : "随心记录" : "首创后开放", 0, cardH - 29, 119, 14, palette.muted, true, 20);
         if (selected) {
           const rim = box(b, 0, 0, 119, cardH, "#00000000", 0);
           rim.graphics.drawRoundRect(1, 1, 117, cardH - 2, 16, 16, 16, 16, null, "#91bc55", 4);
@@ -2083,7 +2192,7 @@
           sprite(b, "check", 78, -15, 53, 53, 26);
         }
       });
-      action(this.root, "start:" + topic, "开始拍摄", 43, h - 114, 304, 90, () => this.startVideo(topic), true, "action", 26);
+      action(this.root, "start:" + topic, "开始拍摄", 43, Math.min(h - 99, Math.max(h - 114, cardTop + offset + cardH + 22)), 304, 90, () => this.startVideo(topic), true, "action", 26);
     }
     startVideo(topic) {
       if (this.game.start(topic)) {
@@ -2099,8 +2208,9 @@
       this.root.addChild(view);
       const shoot = this.screen === "shoot";
       if (!shoot) picture(view, "stage", 0, 0, 356, height, true);
-      const ph = Math.min(height * (shoot ? 0.93 : 0.98), 448), pw = ph * 256 / 352;
-      picture(view, "kitten", -4, height * 0.54, Math.min(132, height * 0.4), height * 0.44);
+      const ph = Math.min(height * (shoot ? 0.91 : 0.98), 454), pw = ph * 256 / 352;
+      const catH = Math.min(176, height * 0.44);
+      picture(view, "kitten", Math.max(0, 155 - pw * 0.44 - catH * 0.66), height * 0.94 - catH, catH * 0.77, catH);
       this.performer = this.character(view, this.game.s.active.shootTaps, this.game.s.active.topicId, (356 - pw) / 2 + 34, height * 0.995 - ph, ph);
       if (tap) {
         view.mouseEnabled = true;
@@ -2120,6 +2230,19 @@
       this.drawFrame(node, frame, topic);
       return node;
     }
+    /** The same recorded index is used for the stage, film strip, covers and keepsakes. */
+    keyPose(node, topic, index) {
+      const cell = topic === "dance" ? [1, 6, 12, 18].indexOf(index) : topic === "cat" ? [1, 9, 16, 21].indexOf(index) : [3, 1, 7, 5].indexOf(index);
+      if (cell < 0) return false;
+      const miniature = node.height <= 184 ? Laya.loader.getRes(url("stepsSmall")) : null;
+      const tex = miniature || Laya.loader.getRes(url("steps"));
+      if (!tex) return false;
+      const [cx, y, h] = [[344, 0, 607], [887, 0, 607], [355, 618, 635], [895, 611, 641]][cell];
+      const k = node.height / h;
+      node.scrollRect = new Laya.Rectangle(0, 0, node.width, node.height);
+      node.graphics.drawImage(tex, node.width / 2 - cx * k, -y * k, 1254 * k, 1254 * k);
+      return true;
+    }
     drawFrame(node, frame, topic) {
       const spec = CATALOG.atlases[topic];
       if (!spec) return;
@@ -2128,6 +2251,14 @@
       const i = (Math.floor(frame) % spec.count + spec.count) % spec.count;
       node.name = "performer:frame:" + i;
       node.graphics.clear();
+      if (this.keyPose(node, topic, i)) return;
+      const thumb = node.height <= 158 ? Laya.loader.getRes(url("filmstrip")) : null;
+      if (thumb) {
+        const cell = (topic === "cat" ? 0 : topic === "dance" ? 24 : 48) + i;
+        node.scrollRect = new Laya.Rectangle(0, 0, node.width, node.height);
+        node.graphics.drawImage(thumb, -(cell % 4) * node.width, -Math.floor(cell / 4) * node.height, node.width * 4, node.height * 15);
+        return;
+      }
       node.scrollRect = new Laya.Rectangle(0, 0, node.width, node.height);
       node.graphics.drawImage(texture, -(i % 4) * node.width, -Math.floor(i / 4) * node.height, node.width * 4, node.height * spec.count / 4);
     }
@@ -2141,7 +2272,7 @@
     }
     shoot() {
       const h = this.h, center = h - 88, top = 100;
-      const sh = Math.min(h - 268, Math.round(h * 0.625));
+      const sh = Math.min(h - 247, Math.round(h * 0.635));
       const stage = this.stageArt(top, sh, () => this.dance());
       for (const x of [0, 356]) for (const y of [0, sh]) {
         const dx = x ? -1 : 1, dy = y ? -1 : 1;
@@ -2154,8 +2285,8 @@
       rec.graphics.drawCircle(150, top + 3, 9, "#fa5b57", "#fffdf4", 2);
       this.labels.time = centered(this.root, "", 158, top - 22, 98, 27, ink, true, 50);
       sheet(this.root, 8, center - 46, 374, 92, "camera-controls");
-      this.labels.taps = centered(this.root, "", 11, center - 44, 119, 20, ink, true, 58);
-      this.labels.score = centered(this.root, "", 13, center + 8, 114, 12, "#84604a", true, 26);
+      this.labels.taps = centered(this.root, "", 11, center - 44, 119, 26, ink, true, 58);
+      this.labels.score = centered(this.root, "", 13, center + 15, 114, 15, "#75402e", true, 26);
       print(this.root, "tapHint", 256, center - 35, 115, 70);
       const b = button(this.root, "dance", "", 133, center - 62, 124, 124, () => this.dance());
       b.graphics.clear();
@@ -2170,6 +2301,13 @@
         this.paint(v.shootTaps, v.topicId);
         this.platform.sound();
         this.updateShoot();
+        if (!this.platform.reducedMotion && v.shootTaps % 3 === 1) {
+          const flash = print(this.root, "sunburst", v.shootTaps % 2 ? 62 : 300, 155, 42, 38);
+          this.feedback.animate(flash, 290, (t) => {
+            flash.alpha = 1 - t * t;
+            flash.y = 155 - 18 * t;
+          }, () => flash.destroy(true));
+        }
       } else if (this.screen !== this.phase()) this.go(this.phase());
     }
     updateShoot() {
@@ -2190,8 +2328,8 @@
       const play = new Laya.Sprite();
       play.mouseEnabled = false;
       preview.addChild(play);
-      play.pos(178, sh / 2);
-      play.graphics.drawCircle(0, 0, 27, "#60351f55", "#fffaf2", 3);
+      play.pos(178, sh * 0.54);
+      play.graphics.drawCircle(0, 0, 28, "#60351f55", "#fffaf2", 3);
       play.graphics.drawPoly(0, 0, [-6, -11, 12, 0, -6, 11], "#fffaf2");
       const transport = button(this.root, "edit-preview", "", 14, controls + 1, 39, 40, () => this.edit("tap"));
       transport.graphics.clear();
@@ -2205,9 +2343,21 @@
         for (let k = 0; k < 3; k++) for (const line of [5, stripH - 11])
           strip.graphics.drawRoundRect(x + k * 24, line, 11, 6, 2, 2, 2, 2, "#fff8e9");
         strip.graphics.drawRoundRect(x - 2, 14, 69, frameH + 4, 4, 4, 4, 4, "#fffef7");
-        picture(strip, "stage", x, 16, 65, frameH, true);
+        picture(strip, "stageSmall", x, 16, 65, frameH, true);
         const size = Math.min(frameH, 89);
-        this.character(strip, Math.round(i * v.shootTaps / 4), v.topicId, x + (65 - size * 256 / 352) / 2, 16 + frameH - size, size);
+        const spec = CATALOG.atlases[v.topicId];
+        const frame = Math.round(i * v.shootTaps / 4) % spec.count;
+        const first = v.topicId === "cat" ? 0 : v.topicId === "dance" ? 24 : 48;
+        const cell = first + frame, fw = size * 96 / 132;
+        const tile = new Laya.Sprite();
+        tile.mouseEnabled = false;
+        tile.pos(x + (65 - fw) / 2, 16 + frameH - size);
+        tile.size(fw, size);
+        strip.addChild(tile);
+        tile.scrollRect = new Laya.Rectangle(0, 0, fw, size);
+        if (this.keyPose(tile, v.topicId, frame)) continue;
+        const filmstrip = Laya.loader.getRes(url("filmstrip"));
+        tile.graphics.drawImage(filmstrip, -(cell % 4) * fw, -Math.floor(cell / 4) * size, fw * 4, size * 15);
       }
       const needle = this.timelineNeedle = new Laya.Sprite();
       needle.name = "timeline-cursor";
@@ -2256,7 +2406,7 @@
     }
     ready() {
       const v = this.game.s.active;
-      const photoW = Math.min(288, Math.floor((this.h - 419) / 1.22)), photoH = Math.round(photoW * 1.22);
+      const photoH = Math.min(350, Math.floor(this.h - 419)), photoW = Math.min(271, Math.round(photoH / 1.1));
       const mountH = photoH + 142, top = 70 + Math.max(0, (this.h - mountH - 267) * 0.25);
       const cover = sprite(this.root, "loose", -6, top, 402, mountH);
       cover.name = "publish-cover";
@@ -2274,10 +2424,21 @@
       crop.size(pw, ph);
       crop.scrollRect = new Laya.Rectangle(0, 0, pw, ph);
       photo.addChild(crop);
-      const actorH = Math.min(ph * 1.38, 436);
-      this.performer = this.character(crop, v.shootTaps, v.topicId, pw * 0.56 - actorH * 128 / 352, 0, actorH);
-      picture(crop, "kitten", 0, ph - 125, 103, 125);
-      tape(cover, 246, photoH + 103, -26, "#f78e91");
+      const actorH = Math.min(ph * 1.64, pw * 1.88);
+      this.character(crop, v.shootTaps, v.topicId, pw * 0.5 - actorH * 128 / 352, -actorH * 0.025, actorH);
+      picture(crop, "kitten", 0, ph * 0.57, pw * 0.37, ph * 0.43);
+      const strip = new Laya.Sprite();
+      strip.mouseEnabled = false;
+      cover.addChild(strip);
+      strip.pos(244, mountH - 37);
+      strip.rotation = -25;
+      const edge = new Laya.Sprite();
+      edge.graphics.drawRoundRect(0, 0, 112, 27, 3, 3, 3, 3, "#fff");
+      strip.mask = edge;
+      const sample = sprite(strip, "loose", 0, 0, 490, 560);
+      sample.pivot(490 * 0.773, 560 * 0.87);
+      sample.rotation = 24;
+      sample.pos(56, 13);
       const done = top + mountH;
       print(this.root, "finishMark", 87, done - 2, 216, 60, true);
       rays(this.root, 285, done);
@@ -2326,8 +2487,16 @@
         this.labels[key + "Title"] = centered(panel, label, 0, 0, 60, 20, ink, true, 42);
         this.labels[key] = centered(panel, "", 0, 0, 95, 23, ink, true, 42);
       }
-      plate(panel, 0, 0, 85, 41, "#e4f3b8", "#d3e498", 19).name = "gain";
+      const gain = plate(panel, 0, 0, 85, 41, "#e4f3b8", "#d3e498", 19);
+      gain.name = "gain";
+      const tail = new Laya.Sprite();
+      tail.mouseEnabled = false;
+      gain.addChild(tail);
+      tail.graphics.drawPoly(11, 32, [0, 12, 4, 0, 18, 4], "#e2efb6", "#fff9e6", 2);
+      rays(gain, 76, 6);
       this.labels.delta = centered(panel, "", 0, 0, 82, 20, "#52781c", true, 41);
+      this.labels.delta.name = "feed-delta";
+      this.labels.delta.wordWrap = false;
       this.labels.comments = centered(panel, "", 0, 0, 118, 14, ink, true, 24);
       const graph = this.feedHistory = new Laya.Sprite();
       graph.name = "feed-history";
@@ -2352,32 +2521,39 @@
       slot.destroyChildren();
       const panel = this.feed.getChildByName("feed-metrics");
       const compact = this.h < 765;
-      const y = Math.min(456, Math.round(this.h * 0.54));
+      const minimum = stopped ? 266 : 291;
+      const y = Math.min(456, Math.max(Math.round(this.h * 0.54), Math.min(stopped ? 448 : 432, this.h - minimum)));
       const bodyH = this.h - y - 92;
       const face = faces2[v.event];
       let portrait;
       if (stopped) {
-        box(slot, 0, 0, 390, this.h, "#b8818c", 0);
-        const floor = Math.min(this.h - y, Math.min(218, bodyH) - 4);
-        const rug = Math.min(78, Math.round((this.h - y - floor) * 0.48));
-        sprite(slot, "wood", 0, y + floor - 1, 390, this.h - y - floor - rug + 2);
-        sprite(slot, "dusk", 0, this.h - rug, 390, rug);
-        portrait = sprite(slot, "stop", 0, 0, 390, y + 5);
+        const above = this.view.y / this.view.scale;
+        const bottom = Laya.stage.height / this.view.scale - above;
+        box(slot, 0, -above, 390, bottom + above, "#b8818c", 0);
+        const floorY = y + Math.min(212, bodyH) - 12;
+        const floor = coverArt(slot, "dusk", 0, floorY, 390, bottom - floorY + 1);
+        floor.name = "dusk-floor";
+        portrait = coverArt(slot, "stop", 0, -above, 390, y + above + 5, 0, 0.56);
       } else {
-        const top = Math.round(y * 0.232);
+        const artHeight = face ? frames[face][4] * 390 / 512 : 0;
+        const top = face ? Math.max(63, Math.ceil(y + 2 - artHeight)) : Math.round(y * 0.232);
         const topicIndex = Math.max(0, TOPICS.findIndex((t) => t.id === v.topicId));
         if (face) {
-          sprite(slot, "skyTop", 58, 0, 274, top * 0.29);
-          sprite(slot, "skyBase", 58, top * 0.82, 274, top * 0.18 + 1);
-          sprite(slot, face === "sunk" ? "skyLeftRain" : face === "push" ? "skyLeftPush" : "skyLeft", 0, 0, 59, top + 0.5);
-          sprite(slot, face === "sunk" ? "skyRightRain" : face === "push" ? "skyRightPush" : "skyRight", 331, 0, 59, top + 0.5);
+          const inset = this.view.y / this.view.scale;
+          sprite(slot, "skyTop", 58, -inset, 274, top * 0.29 + inset);
+          sprite(slot, "skyBase", 58, top * 0.905, 274, top * 0.095 + 1);
+          sprite(slot, face === "sunk" ? "skyLeftRain" : face === "push" ? "skyLeftPush" : "skyLeft", 0, -inset, 59, top + inset + 0.5);
+          sprite(slot, face === "sunk" ? "skyRightRain" : face === "push" ? "skyRightPush" : "skyRight", 331, -inset, 59, top + inset + 0.5);
         }
-        const heading = plate(slot, 61, top * 0.248, 269, top * 0.63, "#fff6e9", "#f2c29d", 25);
+        const heading = plate(slot, 57, top * 0.134, 276, top * 0.824, "#fff6e9", "#f2c29d", 25);
         if (v.topicId === "dance") sprite(heading, "danceCover", -2, -top * 0.08, 81, top * 0.81, 10);
-        else picture(heading, "card" + topicIndex, 0, -top * 0.08, 77, top * 0.81);
-        fitLabel(heading, TOPICS[topicIndex]?.tag || v.title, 83, 0, 175, top * 0.63, 31);
+        else {
+          const photo = sheet(heading, -1, -top * 0.037, 82, top * 0.84);
+          coverArt(photo, v.topicId === "cat" ? "coverCat" : "coverPose", 4, 4, 74, photo.height - 8, 11, 0.28);
+        }
+        fitLabel(heading, TOPICS[topicIndex]?.tag || v.title, 83, 0, 175, top * 0.824, 31);
         rays(heading, 256, 5);
-        if (face) portrait = sprite(slot, face, 0, top, 390, y - top + 4);
+        if (face) portrait = coverArt(slot, face, 0, top, 390, y - top + 2, 0, 0);
         else {
           portrait = picture(slot, v.event === "爆火" ? "push" : "steady", 0, top, 390, y - top + 4, true);
           const tag = plate(slot, 14, top + 12, 134, 44, style.fill, "#fff3dc", 20);
@@ -2398,7 +2574,7 @@
         panel.addChild(band);
         tape(band, 13, 1, -11, "#b5c874");
       }
-      const row = stopped ? Math.floor((panelH - 59) / 3) : Math.min(69, Math.floor(panelH * 0.23));
+      const row = stopped ? Math.floor((panelH - 59) / 3) : Math.min(69, Math.floor(panelH * (compact ? 0.211 : 0.23)));
       const graph = this.feedHistory;
       const paper = panel.getChildByName("metric-separators").graphics;
       paper.clear();
@@ -2413,6 +2589,13 @@
         for (let dy = 19; dy < row + 2; dy += 10) paper.drawLine(181, row + dy, 181, row + dy + 5, "#e6bc97", 1);
         paper.drawRoundRect(275, 19 + row, 78, row - 18, 17, 17, 17, 17, "#e5f4bb", "#fffdf4", 3);
       }
+      if (!panel.getChildByName("feed-bloom")) {
+        const bloom2 = print(panel, "daisy", 331, 0, 46, 41);
+        bloom2.name = "feed-bloom";
+      }
+      const bloom = panel.getChildByName("feed-bloom");
+      bloom.visible = !stopped;
+      bloom.y = panelH - 47;
       this.labels.fans.color = stopped ? "#df3e55" : "#4b761a";
       for (const [i, key] of ["views", "likes", "fans"].entries()) {
         const art = panel.getChildByName(key + "-art");
@@ -2436,7 +2619,7 @@
       this.labels.status.color = style.ink;
       this.feedStatus.zOrder = 1;
       this.feedStatus.pos(0, panel.y + panelH - 57);
-      this.labels.comments.pos(244, panelH - 57);
+      this.labels.comments.pos(stopped ? 244 : 217, panelH - 57);
       this.labels.pull.y = panelH - 34;
       this.labels.pull.text = ended ? v.reason || "本轮推荐已结束" : "下拉刷新作品数据";
       const rows = v.history.slice(-6), g = graph.graphics;
@@ -2453,7 +2636,8 @@
       g.drawLines(0, 0, points, line, 3);
       for (let i = 2; i < points.length; i += 2) g.drawCircle(points[i], points[i + 1], 4, "#fffdf3", line, 2);
       this.labels.delta.text = "+" + num(rows[rows.length - 1]?.delta || 0);
-      this.labels.delta.fontSize = this.labels.delta.text.length > 5 ? 15 : 21;
+      this.labels.delta.fontSize = 25;
+      if (this.labels.delta.textWidth > 74) this.labels.delta.fontSize = Math.floor(25 * 74 / this.labels.delta.textWidth);
       this.feedAction.y = stopped ? Math.min(this.h - 84, y + panelH + 17) : this.h - 76;
       const fields = ["views", "likes", "fans", "comments"];
       for (const key of [...fields, "status"]) this.labels[key].name = "feed-value:" + key;
@@ -2463,7 +2647,7 @@
           const label = this.labels[key];
           label.text = (key === "comments" ? "评论 " : key === "fans" ? "+" : "") + num(n);
           label.wordWrap = false;
-          label.fontSize = key === "comments" ? 14 : stopped ? 20 : key === "views" ? compact ? 37 : 44 : 23;
+          label.fontSize = key === "comments" ? 14 : stopped ? 22 : key === "views" ? compact ? 40 : 49 : 26;
           if (label.textWidth > label.width - 2) label.fontSize = Math.floor(label.fontSize * (label.width - 2) / label.textWidth);
         }
       };
@@ -2509,32 +2693,37 @@
       if (!v || v.phase !== "live") return;
       const from = { views: v.views, likes: v.likes, comments: v.comments, fans: v.fans }, event = this.game.refresh();
       if (!event) return;
-      this.refreshAt = Date.now() + 650;
+      this.refreshAt = Date.now() + REVEAL_GUARD_MS;
       this.platform.sound(event === "爆火" ? "viral" : "tap");
       this.updateFeed(from);
-      if (event === "爆火") this.viralDialog(v.views - from.views, v.fans - from.fans);
+      if (event === "爆火") this.viralDialog(v.views - from.views, v.likes - from.likes, v.fans - from.fans);
     }
-    viralDialog(views, fans) {
+    viralDialog(views, likes, fans) {
       if (this.modal) return;
-      this.viralSummary = { views, fans };
+      this.viralSummary = { views, likes, fans };
+      this.clearToast();
       this.modal = true;
       this.drag = null;
       this.renderer.setStill(false);
       const underlay = [this.feed, this.feedAction, this.labels.pull, this.root.getChildByName("home")].filter(Boolean);
       underlay.forEach((node) => node.visible = false);
-      const shade = box(this.root, 0, 0, 390, this.h, "#291d2da9", 0, "dialog");
-      shade.zOrder = 150;
-      shade.mouseEnabled = true;
-      const height = Math.min(807, this.h);
+      const shade = this.shade("#291d2da9", "dialog");
+      const room = ["softRoom", "softRoom1", "softRoom2"][this.game.s.studio.tier] || "softRoom";
+      const margin = this.view.y / this.view.scale, fullH = Laya.stage.height / this.view.scale;
+      const k = Math.max(390 / 208, fullH / 452);
+      sprite(shade, room, 195 - 104 * k, -margin + fullH / 2 - 226 * k, 208 * k, 452 * k);
+      box(shade, 0, -margin, 390, fullH, "#291d2d93", 0).mouseEnabled = false;
+      const height = Math.min(807, this.h - 12);
       const wrap = new Laya.Sprite();
       wrap.size(390, height);
-      wrap.pos(0, 0);
+      wrap.pos(0, Math.max(0, (this.h - height) / 2));
       wrap.name = "viral-celebration";
       shade.addChild(wrap);
-      const coverH = Math.min(436, height - 313);
-      sprite(wrap, "surprise", 0, 0, 390, coverH);
+      const bleed = wrap.y + this.view.y / this.view.scale + 8;
+      const coverH = Math.max(340, Math.min(height - 313, 420 - bleed));
+      coverArt(wrap, "surprise", 0, -bleed, 390, coverH + bleed, 0, 0.16);
       const paper = sheet(wrap, 36, coverH - 20, 318, 226);
-      const items = [["play", "新增播放", "+" + num(views), "views"], ["thumb", "点赞", num(this.game.s.active.likes), "likes"], ["people", "新增粉丝", "+" + num(fans), "fans"]];
+      const items = [["play", "新增播放", "+" + num(views), "views"], ["thumb", "新增点赞", "+" + num(likes), "likes"], ["people", "新增粉丝", "+" + num(fans), "fans"]];
       items.forEach(([art, title, amount, id], i) => {
         const n = plate(paper, 16, 29 + 61 * i, 286, 54);
         sprite(n, art, 14, 9, 39, 36, 14);
@@ -2542,13 +2731,15 @@
         fitLabel(n, amount, 149, 0, 124, 54, 24, i === 2 ? "#e84954" : ink).name = "viral-value:" + id;
       });
       sprite(wrap, "bow", 24, coverH - 58, 342, 78);
+      print(wrap, "daisy", 20, coverH - 19, 45, 40);
+      print(wrap, "leafCorner", 293, coverH + 151, 75, 66);
       const effects = new Laya.Sprite();
       effects.name = "viral-effects";
       effects.mouseEnabled = false;
       wrap.addChild(effects);
-      const openedAt = Date.now();
+      const dismissAfter = Math.max(this.refreshAt, Date.now() + 300);
       const close = () => {
-        if (Date.now() - openedAt < 300) return;
+        if (Date.now() < dismissAfter) return;
         this.viralSummary = null;
         this.releaseMasks(shade);
         shade.destroy(true);
@@ -2572,16 +2763,20 @@
       const h = this.h;
       const y = h - 376;
       paperBack(this.root, -3, 19, 396, h - 8);
-      const frame = box(this.root, 49, 133, 277, y - 140, "#fffdf7", 6);
+      print(this.root, "daisy", 294, 75, 55, 50);
+      const frameW = Math.min(276, Math.round((y - 110) * 1.2));
+      const frameH = Math.min(288, y - (h < 745 ? 111 : 128));
+      const frame = box(this.root, (380 - frameW) / 2, y - 8 - frameH, frameW, frameH, "#fffdf7", 6);
       frame.rotation = -4;
-      const crop = box(frame, 9, 9, 259, frame.height - 18, "#ffdcc2", 0);
+      const crop = box(frame, 9, 9, frameW - 18, frame.height - 18, "#ffdcc2", 0);
       crop.scrollRect = new Laya.Rectangle(0, 0, crop.width, crop.height);
       picture(crop, "stage", 0, 0, crop.width, crop.height, true);
-      const size = Math.min(407, crop.height * 1.68);
-      this.character(crop, v.shootTaps, v.topicId, (259 - size * 256 / 352) / 2, -size * 0.045, size);
+      const size = Math.min(465, crop.height * 1.62);
+      this.character(crop, v.shootTaps, v.topicId, (crop.width - size * 256 / 352) / 2, 3, size);
+      print(crop, "notes", crop.width - 65, 21, 52, 56);
       const play = new Laya.Sprite();
       crop.addChild(play);
-      play.pos(108, crop.height - 55);
+      play.pos(crop.width * (h < 745 ? 0.265 : 0.46), crop.height - (h < 745 ? 40 : 61));
       play.graphics.drawCircle(0, 0, 23, "#61352366", "#fff7ed", 2);
       play.graphics.drawPoly(0, 0, [-6, -10, 12, 0, -6, 10], "#fffdf0");
       print(this.root, "resultBadge", 24, 32, 320, 108, true);
@@ -2638,8 +2833,13 @@
       return panel;
     }
     growth() {
-      const top = Math.round(this.h * 0.435), row = Math.min(150, (this.h - top - 14) / 3);
+      const top = Math.round(this.h * 0.435), row = Math.min(150, (this.h - top - 24) / 3);
+      print(this.root, "leftBud", -5, this.h - 54, 68, 61);
+      print(this.root, "rightBud", 331, this.h - 52, 63, 57);
       const tag = plate(this.root, 88, top - 58, 214, 51, "#fff9e9", "#edc9a3", 25);
+      print(this.root, "leftBud", 27, top - 60, 69, 55);
+      print(this.root, "rightBud", 297, top - 57, 63, 54);
+      rays(this.root, 291, top - 52);
       chip(tag, "growth", 14, 3, 47, 44);
       fitLabel(tag, "成长点   " + num(this.game.s.points), 63, 0, 137, 51, 23);
       Object.entries(STAT_LABELS).forEach(([key, label], i) => {
@@ -2669,19 +2869,82 @@
         fitLabel(card, DESC[key], 6, row - 37, 169, 22, 12, "#896245");
       });
     }
+    // Filtering never changes the saved history, the first-work gate or the active shoot.
+    albumMenu() {
+      if (this.modal) return;
+      this.modal = true;
+      const shade = this.shade("#37201a66", "album-menu");
+      shade.mouseEnabled = true;
+      shade.zOrder = 150;
+      const close = () => {
+        this.modal = false;
+        this.releaseMasks(shade);
+        shade.destroy(true);
+        this.renderer.wake();
+      };
+      shade.on(Laya.Event.CLICK, shade, close);
+      const note = sheet(shade, 177, 61, 206, 260);
+      note.mouseEnabled = true;
+      const history = this.game.s.works;
+      [{ id: "", tag: "全部作品" }, ...TOPICS].forEach(({ id, tag }, i) => {
+        const row = button(note, "album:" + (id || "all"), "", 12, 12 + i * 59, 182, 56, () => {
+          close();
+          if (this.albumTopic === id) return;
+          this.albumTopic = id;
+          this.positions[this.screen + ":" + this.tab] = 0;
+          this.render();
+        });
+        row.graphics.clear();
+        const active = this.albumTopic === id;
+        plate(row, 0, 2, 182, 52, active ? "#f4f8d9" : "#fff9ef");
+        fitLabel(row, tag, 7, 0, 99, 56, 19, active ? "#4d702a" : ink);
+        fitLabel(row, String(id ? history.filter((v) => v.topicId === id).length : history.length), 106, 0, 66, 56, 17);
+      });
+    }
     works() {
-      const works = this.game.s.works;
+      const history = this.game.s.works;
+      const works = this.albumTopic ? history.filter((v) => v.topicId === this.albumTopic) : history;
+      const shoot = (topic) => {
+        if (this.game.s.active) {
+          this.go(this.phase());
+          return;
+        }
+        if (topic && TOPICS.some((t) => t.id === topic)) this.selectedTopic = topic;
+        this.go("phone");
+      };
       if (!works.length) {
-        picture(this.root, "empty", 0, 130, 390, 355, true);
-        chip(this.root, "pill", 50, this.h - 210, 290, 65);
-        centered(this.root, "还没有作品哦", 50, this.h - 210, 290, 21, ink, true, 65);
+        const inset = this.view.y / this.view.scale;
+        const full = Laya.stage.height / this.view.scale;
+        const sceneH = Math.max(780, full), sceneW = sceneH / 2;
+        const ox = (390 - sceneW) / 2, oy = (full - sceneH) / 2 - inset;
+        const still = picture(this.root, "empty", 0, -inset, 390, full, true);
+        still.name = "empty-album";
+        this.root.setChildIndex(still, 0);
+        const note = fitLabel(this.root, "还没有作品哦", ox + sceneW * 0.086, oy + sceneH * 0.596, sceneW * 0.39, sceneH * 0.059, 24);
+        note.rotation = -4;
+        rays(this.root, 189, this.h - 138);
+        const create = action(this.root, "works-create", this.game.s.active ? "继续创作" : "去创作", 59, this.h - 128, 272, 85, () => shoot(this.albumTopic), true, "action", 30);
+        image(create, "resources/morning-camera.webp", 34, 22, 50, 40);
+        const cap = create.getChildByName("button-caption");
+        cap.x = 84;
+        cap.width = 159;
+        cap.fontSize = 34;
+        rays(create, 244, 10);
+        return;
       } else {
-        paperBack(this.root, -6, 138, 402, this.h - 135);
-        sprite(this.root, "photos", 0, 73, 390, 125);
-        const panel = this.scroll(199);
-        panel.height = this.h - 302;
+        const headerH = Math.max(78, Math.min(125, this.h - 607));
+        const edge = 73 + headerH;
+        const margin = this.view.y / this.view.scale;
+        const scene = picture(this.root, "album", 0, -margin, 390, edge + margin, true);
+        this.root.setChildIndex(scene, 0);
+        const book = paperBack(this.root, -6, edge - 17, 402, this.h - edge + 28);
+        this.root.setChildIndex(book, 1);
+        const panel = this.scroll(74 + headerH);
+        panel.height = this.h - panel.y - 101;
+        const stride = Math.min(177, Math.floor((panel.height - 6) / 3)), cardH = stride - 8;
+        const spacing = Math.floor((cardH - 40) / 3);
         [...works].reverse().forEach((v, i) => {
-          const card = plate(panel, 17, 6 + i * 163, 331, 151, "#fffaf3", "#f4d9bb");
+          const card = plate(panel, 17, 4 + i * stride, 331, cardH, "#fffaf3", "#f4d9bb");
           card.mouseEnabled = true;
           card.name = "work:" + v.id;
           const thumbnail = (parent, x, y, w, h) => {
@@ -2690,60 +2953,90 @@
             crop.size(w, h);
             parent.addChild(crop);
             crop.scrollRect = new Laya.Rectangle(0, 0, w, h);
-            picture(crop, "stage", 0, 0, w, h, true);
-            const height = h * 1.75;
-            this.character(crop, v.shootTaps || 0, v.topicId, (w - height * 256 / 352) / 2, -h * 0.07, height);
+            const cat = v.topicId === "cat", dance = v.topicId === "dance";
+            if (!cat) image(crop, url("stage"), 0, 0, w, h, true);
+            else image(crop, url("stage"), 0, 0, w, h, true, 0.15);
+            if (!cat) {
+              const tint = box(crop, 0, 0, w, h, dance ? "#8a68cb44" : "#ff938248", 0);
+              tint.mouseEnabled = false;
+            }
+            const height = w > 220 ? Math.min(h * 1.81, w * 2.16) : h * (cat ? 1.57 : dance ? 1.66 : 1.92);
+            this.character(crop, v.shootTaps || 0, v.topicId, (w - height * 256 / 352) / 2 + (cat ? w * 0.12 : 0), -height * (w > 220 ? 0.012 : 0.04), height);
+            if (cat) picture(crop, "kitten", 0, h * 0.33, w * 0.42, h * 0.67);
+            else if (dance) print(crop, "notes", w * 0.73, h * 0.05, w * 0.22, h * 0.22);
+            else picture(crop, "heart", w * 0.77, h * 0.06, w * 0.18, h * 0.18);
             const badge = new Laya.Sprite();
             crop.addChild(badge);
             badge.graphics.drawCircle(20, h - 20, 15, "#54373788", "#fffdf4", 1.2);
             badge.graphics.drawPoly(20, h - 20, [-4, -7, 8, 0, -4, 7], "#fffdf4");
           };
-          thumbnail(card, 8, 10, 151, 131);
-          fitLabel(card, v.title, 165, 9, 157, 35, 20);
+          const wideTitle = v.title.length >= 8;
+          thumbnail(card, 8, 8, wideTitle ? 133 : 151, cardH - 16);
+          fitLabel(card, v.title, wideTitle ? 145 : 162, 4, wideTitle ? 172 : 150, 33, 19);
+          rays(card, 321, 5);
           const fields = [["播放", num(v.views)], ["点赞", num(v.likes || 0)], ["新增粉丝", "+" + num(v.fans)]];
           fields.forEach(([, value], j) => {
-            sprite(card, ["play", "like", "people"][j], 174, 48 + 30 * j, 27, 26, 10);
-            fitLabel(card, value, 203, 47 + 30 * j, 110, 29, 19);
+            sprite(card, ["play", "like", "people"][j], 174, 37 + spacing * j, 26, 25, 10);
+            fitLabel(card, value, 203, 36 + spacing * j, 110, spacing, 18);
           });
           if (v.history?.some((row) => row.event === "爆火")) centered(box(card, 10, 14, 56, 26, "#ea6553", 10), "爆款", 0, 0, 56, 14, "#fff", true, 26);
-          const open = button(card, "work-detail:" + v.id, "", 0, 0, 331, 151, () => {
+          const open = button(card, "work-detail:" + v.id, "", 0, 0, 331, cardH, () => {
             if (this.modal) return;
             this.modal = true;
             this.renderer.setStill(false);
-            const shade = box(this.root, 0, 0, 390, this.h, "#352027ad", 0, "dialog");
-            shade.mouseEnabled = true;
-            shade.zOrder = 150;
-            const page = paperBack(shade, 13, (this.h - 650) / 2, 364, 668);
+            const create = this.root.getChildByName("works-create");
+            create.visible = false;
+            const shade = this.shade("#352027c4", "dialog");
+            image(shade, this.roomArt, 0, -this.view.y / this.view.scale, 390, Laya.stage.height / this.view.scale, true);
+            const scale = Math.min(1.057, (this.h - 10) / 668);
+            const extra = Math.max(0, this.h / scale - 681);
+            const page = paperBack(shade, (390 - 364 * scale) / 2, (this.h - (668 + extra) * scale) / 2, 364, 668 + extra);
+            page.scale(scale, scale);
             page.mouseEnabled = true;
-            if (i) centered(page, "作品档案", 0, 14, 348, 25, ink, true, 46);
+            print(page, "leafCorner", 282, 539 + extra, 84, 75);
+            if (v !== history[history.length - 1]) centered(page, "作品档案", 0, 14, 348, 25, ink, true, 46);
             else print(page, "latestHeading", 63, 9, 238, 58);
-            thumbnail(page, 38, 69, 286, 245);
+            const rowExtra = Math.floor(extra / 6), photoExtra = extra - 3 * rowExtra;
+            thumbnail(page, 35, 72, 294, 245 + photoExtra);
             tape(page, 35, 82, -22, "#f0a0a1");
-            tape(page, 246, 303, -25, "#ef9797");
-            centered(page, v.title, 0, 325, 348, 20, ink, true, 38);
+            tape(page, 246, 303 + photoExtra, -25, "#ef9797");
+            plate(page, 40, 324 + photoExtra, 284, 39, "#ffeab6");
+            print(page, "star", 51, 329 + photoExtra, 28, 28);
+            print(page, "star", 289, 329 + photoExtra, 28, 28);
+            fitLabel(page, v.title, 79, 325 + photoExtra, 207, 38, 22);
             fields.forEach(([k, value], j) => {
-              const pill = plate(page, 39, 367 + 45 * j, 284, 39);
-              sprite(pill, ["play", "like", "people"][j], 16, 6, 29, 26, 9);
-              fitLabel(pill, k, 47, 0, 97, 39, 17);
-              fitLabel(pill, value, 146, 0, 125, 39, 20, j === 2 ? "#d74b57" : ink);
+              const pill = plate(page, 39, 367 + photoExtra + (45 + rowExtra) * j, 284, 39 + rowExtra);
+              sprite(pill, ["play", "like", "people"][j], 16, 6 + rowExtra / 2, 29, 26, 9);
+              fitLabel(pill, k, 47, 0, 97, 39 + rowExtra, 19);
+              fitLabel(pill, value, 146, 0, 125, 39 + rowExtra, 22, j === 2 ? "#d74b57" : ink);
             });
             action(page, "dialog-close", "×", 300, 5, 44, 44, () => {
+              create.visible = true;
               this.releaseMasks(shade);
               shade.destroy(true);
               this.modal = false;
+              this.renderer.wake();
             });
-            action(page, "works-again", "再拍一条", 49, 516, 265, 83, () => this.go(this.game.s.active ? this.phase() : "phone"));
+            action(page, "works-again", "再拍一条", 49, 516 + extra, 265, 83, () => shoot(v.topicId));
           });
           open.graphics.clear();
         });
       }
-      action(this.root, "works-create", works.length ? "再拍一条" : "去创作", 58, this.h - 96, 274, 85, () => this.go(this.game.s.active ? this.phase() : "phone"));
+      print(this.root, "leafCorner", 302, this.h - 91, 88, 79);
+      print(this.root, "daisy", 330, this.h - 66, 54, 52);
+      action(this.root, "works-create", this.game.s.active ? "继续创作" : "再拍一条", 58, this.h - 96, 274, 85, () => shoot(this.albumTopic), true, "action", 28);
     }
     equipment() {
-      const panel = this.scroll(78), s = this.game.s, next = ROOMS[s.studio.tier + 1];
+      const panel = this.scroll(78), s = this.game.s;
       panel.height = this.h - 86;
       const base = Math.min(208, Math.round(this.h * 0.245)), step = Math.min(184, Math.floor((this.h - base - 84) / 3));
-      box(panel, 0, base - 4, 358, step * 3 + (next ? 753 : 340), "#fae7d9", 0).mouseEnabled = false;
+      const upgrade = action(this.root, "room-upgrades", "房间升级", 9, 65, 126, 44, () => this.go("upgrade"), true, "pill", 17);
+      const caption = upgrade.getChildByName("button-caption");
+      caption.x = 35;
+      caption.width = 86;
+      sprite(upgrade, "homeIcon", 10, 10, 27, 24, 8);
+      upgrade.zOrder = 3;
+      box(panel, 0, base - 4, 358, step * 3, "#fae7d9", 0).mouseEnabled = false;
       const phone = plate(panel, 4, base, 171, step - 7);
       const imageH = step - 82;
       chip(phone, "phone", 85 - imageH * 0.29, 8, imageH * 0.58, imageH);
@@ -2766,71 +3059,129 @@
         if (locked) sprite(item, "key", 135, 7, 29, 30, 12);
         if (owned) sprite(item, "check", 134, 5, 31, 31, 15);
         fitLabel(item, e.name, 3, imageH, 165, 25, 17);
-        fitLabel(item, e.benefit, 3, imageH + 22, 165, 18, 12, "#815c42");
+        fitLabel(item, e.benefit, 3, imageH + 21, 165, 19, 16, "#70432f");
         const reason = owned ? "已装备" : s.fans < e.fans ? num(e.fans) + "粉丝解锁" : s.wallet < e.price ? "还差 " + num(e.price - s.wallet) + " 钱币" : "购买 · " + e.price + " 钱币";
-        action(item, "buy:" + e.id, reason, 12, step - 44, 147, 35, () => this.dialog(e.name, e.benefit + "\n价格：" + e.price + " 钱币\n购买后从下一条作品开始生效。", "确认购买", () => {
+        const buy = action(item, "buy:" + e.id, reason, 12, step - 44, 147, 35, () => this.dialog(e.name, e.benefit + "\n价格：" + e.price + " 钱币\n购买后从下一条作品开始生效。", "确认购买", () => {
           if (this.game.buyEquipment(e.id)) {
             this.remember();
             this.platform.sound();
             this.render();
             this.hint("新装备已摆进房间");
           }
-        }, "暂不购买"), !owned && s.fans >= e.fans && s.wallet >= e.price, locked || owned ? "pill" : "gold", 14);
+        }, "暂不购买"), !owned && s.fans >= e.fans && s.wallet >= e.price, locked || owned ? "pill" : "gold", 16);
+        if (!buy.mouseEnabled) buy.alpha = 0.95;
       });
-      const y = base + step * 3 + 10;
-      const card = sheet(panel, 6, y, 345, next ? 654 : 240);
-      fitLabel(card, next ? "房间升级" : "专业工作室已建成", 6, 8, 333, 43, 24);
-      const roomPreview = (art, name) => {
-        const top = art.y;
-        plate(card, 11, top - 3, 159, 40);
-        sprite(card, "homeIcon", 20, top + 3, 30, 27, 9);
-        fitLabel(card, name, 50, top - 3, 116, 40, 18);
+    }
+    /** Keep the comparison separate from the shop grid and reserve both captions. */
+    roomUpgrade() {
+      const h = this.h, s = this.game.s, tier = s.studio.tier, next = ROOMS[tier + 1];
+      back(this.root, () => this.go("equipment"));
+      const tab = plate(this.root, 63, 12, 173, 49);
+      fitLabel(tab, "房间升级", 0, 0, 173, 49, 26);
+      action(this.root, "equipment-tasks", "升级补助", 255, 13, 124, 47, () => this.go("tasks"), true, "pill", 17);
+      const top = 78, footer = h - 183, space = footer - top - 18;
+      const before = Math.round(space * 0.448);
+      const preview = (index, y, height) => {
+        const frame = sheet(this.root, 9, y, 372, height, "preview-tier:" + index);
+        const w = 354, ph = height - 18;
+        const scene = new Laya.Sprite();
+        scene.size(w, ph);
+        scene.pos(9, 9);
+        frame.addChild(scene);
+        if (index === 2) image(scene, "resources/" + CATALOG.rooms[2], 0, 0, w, ph, true);
+        else {
+          const tex = Laya.loader.getRes(url("rooms"));
+          const half = tex.height / 2;
+          const k = Math.max(w / tex.width, ph / (half - 2));
+          const bottom = Math.round(half * k);
+          scene.scrollRect = new Laya.Rectangle(0, 0, w, ph);
+          scene.graphics.drawImage(tex, (w - tex.width * k) / 2, ph - bottom * (index + 1) - 1, tex.width * k, bottom * 2);
+        }
+        const mask = new Laya.Sprite();
+        mask.graphics.drawRoundRect(0, 0, w, ph, 22, 22, 22, 22, "#fff");
+        scene.mask = mask;
+        const title = plate(frame, 0, 0, 182, 45);
+        sprite(title, "homeIcon", 12, 8, 31, 28, 8);
+        fitLabel(title, ROOMS[index].name, 44, 0, 131, 45, 21);
       };
-      const here = s.studio.tier < 2 ? picture(card, s.studio.tier ? "cozy" : "basic", 12, 54, 321, 181, true) : image(card, this.roomArt, 12, 54, 321, 159, true);
-      roomPreview(here, this.game.room.name);
+      preview(tier, top, next ? before : space + 15);
       if (next) {
-        const there = next.tier === 1 ? picture(card, "cozy", 12, 250, 321, 203, true) : image(card, "resources/" + CATALOG.rooms[next.tier], 12, 250, 321, 203, true);
-        roomPreview(there, next.name);
-        const arrow = new Laya.Sprite();
-        arrow.mouseEnabled = false;
-        card.addChild(arrow);
-        arrow.graphics.drawPoly(175, 219, [-12, 0, 12, 0, 12, 21, 25, 21, 0, 49, -25, 21, -12, 21], "#ffbb24", "#fffbee", 5);
-        const benefit = plate(card, 23, 461, 299, 51, "#f4f8d9", "#c4cf8d", 24);
-        fitLabel(benefit, "质量 +" + next.quality + " · 剪辑耗时 -" + Math.round((1 - next.editFactor) * 100) + "%", 8, 0, 283, 51, 20, "#557626");
-        fitLabel(card, num(next.fans) + " 粉丝 · " + next.price + " 钱币", 3, 514, 339, 34, 16, palette.muted);
-        action(card, "buy-room", "升级房间", 33, 556, 279, 78, () => {
+        preview(tier + 1, top + before + 11, space - before);
+        const arrow = print(this.root, "levelArrow", 0, 0, 52, 48, true);
+        arrow.pivot(arrow.width / 2, arrow.height / 2);
+        arrow.rotation = 90;
+        arrow.pos(195, top + before + 6);
+      }
+      const benefit = plate(this.root, 28, footer, 334, 54, "#f4f8d9", "#c4cf8d", 24);
+      const info = next || this.game.room;
+      print(benefit, "sprig", 11, 8, 40, 38);
+      fitLabel(benefit, "质量 +" + info.quality + "   ·   剪辑耗时 -" + Math.round((1 - info.editFactor) * 100) + "%", 52, 0, 270, 54, 22, "#557626");
+      rays(benefit, 320, 7);
+      print(this.root, "leafCorner", -7, h - 104, 86, 105);
+      const right = print(this.root, "leafCorner", 309, h - 104, 86, 105);
+      right.x += right.width;
+      right.scaleX = -1;
+      print(this.root, "daisy", 2, h - 61, 54, 52);
+      print(this.root, "daisy", 336, h - 61, 54, 52);
+      if (next) {
+        const eligible = s.fans >= next.fans && s.wallet >= next.price;
+        const status = plate(this.root, 54, footer + 53, 282, 36);
+        fitLabel(status, num(next.fans) + " 粉丝  ·  " + num(next.price) + " 钱币", 4, 0, 274, 36, 17);
+        const buy = action(this.root, "buy-room", "升级房间", 55, h - 93, 280, 88, () => {
+          if (this.screen !== "upgrade" || this.game.s.studio.tier !== tier) return;
           if (this.game.upgradeRoom()) {
             this.platform.sound("viral");
             this.go("room");
           }
-        }, s.fans >= next.fans && s.wallet >= next.price, "action", 30);
+        }, eligible, "action", 30);
+        if (!eligible) buy.alpha = 0.75;
+      } else {
+        fitLabel(this.root, "专业工作室已建成", 26, footer + 52, 338, 45, 22);
+        action(this.root, "room-return", "回房间", 108, h - 88, 174, 72, () => this.go("room"));
       }
-      action(panel, "equipment-tasks", "查看升级任务与补助", 16, y + card.height + 12, 323, 64, () => this.go("tasks"), true, "pill", 17);
     }
     tasks() {
       const list = this.game.tasks[this.tab];
       const finished = list.length > 0 && list.every((t) => t.status === "claimed");
       const inset = Math.max(0, Math.min(37, Math.round((this.h - 705) * 0.28)));
-      const bookY = Math.max(246, Math.min(Math.round(this.h * (finished ? 0.38 : 0.461)), this.h - 410));
-      const bookH = this.h - bookY - (this.tab === "daily" ? 101 : 91);
-      const book = paperBack(this.root, 0, 51 + inset, 390, this.h - 58 - inset);
-      book.name = "tasks-notebook";
-      print(this.root, "taskHeading", 81, 10 + inset, 228, 71, true);
-      action(this.root, "home", "×", 334, 46 + inset, 44, 44, () => this.home());
       const art = this.tab === "growth" ? "goals" : this.tab === "daily" ? "journal" : "milestones";
+      const medal = this.tab === "milestones";
+      const [, , , artW, artH] = frames[art];
+      const bannerW = Math.min(326, Math.max(284, Math.round(290 + (this.h - 694) * 0.45)));
+      const top = 135 + inset, gap = medal ? 48 : 6;
+      const footerSpace = 86 + (this.tab === "daily" ? 36 : 0);
+      const smallJournal = this.tab === "daily" && this.h < 746;
+      const rowReserve = smallJournal ? 273 : 300;
+      const bannerH = Math.min(bannerW * artH / artW, Math.floor(this.h) - top - gap - footerSpace - rowReserve);
+      const journalW = Math.min(360, Math.round(this.h * (this.h < 745 ? 0.418 : 0.452)));
+      const journalH = journalW * 1007 / 1561;
+      const bookY = finished ? Math.ceil(62 + journalH + inset * 0.4) : Math.ceil(top + bannerH + gap);
+      const ready = this.game.readyTaskCount;
+      const showClaim = !finished || ready > 0;
+      const footer = showClaim ? 86 : 16;
+      const bookH = this.h - bookY - footer - (this.tab === "daily" ? 36 : 0);
       if (finished) {
-        const plaque = sheet(this.root, 34, 137 + inset, 326, bookY - 143 - inset);
-        const cy = plaque.height * 0.3;
-        sprite(plaque, "check", 163 - cy * 0.52, cy * 0.4, cy * 1.04, cy * 1.04, cy * 0.5);
-        fitLabel(plaque, this.tab === "daily" ? "每日任务已完成" : "本页任务已完成", 8, plaque.height * 0.48, 310, plaque.height * 0.37, 32);
-        rays(plaque, 124, cy);
-        sprite(plaque, "heart", 268, plaque.height - 36, 26, 24, 10);
+        const journal = picture(this.root, "finished", (390 - journalW) / 2, 10 + inset * 0.4, journalW, journalH);
+        journal.name = "tasks-notebook";
+        fitLabel(journal, "成长手账", journalW * 0.3, journalH * 0.025, journalW * 0.4, journalH * 0.16, 25);
+        const title = this.tab === "daily" ? "每日任务" : medal ? "粉丝里程碑" : "成长目标";
+        fitLabel(journal, title, journalW * 0.22, journalH * 0.411, journalW * 0.56, journalH * 0.19, 33);
+        fitLabel(journal, "已完成", journalW * 0.22, journalH * 0.59, journalW * 0.56, journalH * 0.2, 35);
+        print(journal, "sketch", journalW * 0.33, journalH * 0.795, journalW * 0.34, 11);
+        action(this.root, "home", "×", 334, 18 + inset * 0.4, 44, 44, () => this.home());
       } else {
-        const medal = this.tab === "milestones";
-        const bottom = medal ? Math.min(bookY - 57, 316) : bookY - 5;
-        sprite(this.root, art, 34, 135 + inset, 326, bottom - 135 - inset, 13).name = "tasks-performer";
+        const paper = plate(this.root, 21, 61 + inset, 352, this.h - 94 - inset);
+        paper.rotation = -1.1;
+        const book = paperBack(this.root, 0, 51 + inset, 390, this.h - 58 - inset);
+        print(this.root, "leafCorner", 1, this.h - 92, 71, 69);
+        tape(this.root, 313, this.h - 51, -22, "#b9ce84");
+        book.name = "tasks-notebook";
+        print(this.root, "taskHeading", 81, 10 + inset, 228, 71, true);
+        action(this.root, "home", "×", 334, 46 + inset, 44, 44, () => this.home());
+        const bottom = top + bannerH;
+        coverArt(this.root, art, (390 - bannerW) / 2, top, bannerW, bannerH, 13, smallJournal ? 0.68 : 0.42).name = "tasks-performer";
         if (medal) {
-          const tag = plate(this.root, 66, bottom - 9, 258, bookY - bottom + 1);
+          const tag = plate(this.root, 66, bottom - 8, 258, bookY - bottom + 1);
           image(tag, "resources/morning-fans.webp", 15, 3, 47, tag.height - 6);
           fitLabel(tag, "粉丝  " + num(this.game.s.fans), 56, 0, 184, tag.height, Math.min(27, tag.height * 0.58));
         }
@@ -2839,7 +3190,7 @@
       const widths = tabArt.map(([id]) => id === this.tab ? 115 : 106);
       let left = 31;
       for (const [i, [id, normal, active]] of tabArt.entries()) {
-        const b = button(this.root, "tab:" + id, "", left, 83 + inset, widths[i], 47, () => {
+        const b = button(this.root, "tab:" + id, "", left, finished ? bookY - 51 : 83 + inset, widths[i], 47, () => {
           this.remember();
           this.tab = id;
           this.render();
@@ -2850,8 +3201,9 @@
       }
       const panel = new Laya.Panel();
       panel.name = "scroll";
-      panel.pos(28, bookY);
-      panel.size(334, bookH);
+      panel.pos(finished ? 0 : 28, bookY);
+      panel.size(finished ? 390 : 334, bookH);
+      const pageX = finished ? 31 : 3;
       panel.scrollType = Laya.ScrollType.Vertical;
       panel.elasticEnabled = false;
       panel.vScrollBarSkin = "";
@@ -2866,80 +3218,121 @@
       if (this.tab === "daily") {
         const d = this.game.daily;
         if (d.pending.count) {
-          action(panel, "daily-pending", "领取往日保留奖励 " + d.pending.count + " 项", 3, y, 324, 48, () => this.claimTasks("daily_pending"));
+          action(panel, "daily-pending", "领取往日保留奖励 " + d.pending.count + " 项", pageX, y, 324, 48, () => this.claimTasks("daily_pending"));
           y += 62;
         }
-        const foot = plate(this.root, 41, this.h - 97, 308, 27);
-        fitLabel(foot, d.date + " · 北京时间 0 点刷新 · 未领奖励保留", 5, 0, 298, 27, 12, "#835843");
+        const foot = plate(this.root, 18, this.h - footer - 35, 354, 32);
+        fitLabel(foot, d.date.slice(5) + "  北京时间 0 点刷新 · 奖励保留", 4, 0, 346, 30, 17, "#694230");
       }
       if (finished) {
-        const complete = sheet(panel, 3, y + 4, 324, Math.max(277, panel.height - 8));
-        const bh = complete.height;
-        picture(complete, "rest", 9, 8, 306, bh - 104, true);
-        const note = plate(complete, 65, bh - 112, 194, 41);
-        fitLabel(note, "今天辛苦啦", 4, 0, 186, 41, 20);
-        action(complete, "tasks-room", "回房间", 10, bh - 66, 121, 55, () => this.home(), true, "pill", 19);
-        action(complete, "tasks-create", "继续创作", 134, bh - 68, 181, 59, () => this.go(this.game.s.active ? this.phase() : "phone"));
+        const complete = new Laya.Sprite();
+        complete.pos(0, y + 2);
+        complete.size(390, panel.height - 7);
+        panel.addChild(complete);
+        const bh = complete.height, sceneH = Math.max(135, bh - 96);
+        const imageH = sceneH - 18;
+        const imageW = Math.min(390, Math.round(imageH * 720 / 565));
+        const scene = picture(complete, "rest", (390 - imageW) / 2, 0, imageW, imageH, true);
+        const mask = new Laya.Sprite();
+        mask.graphics.drawRoundRect(0, 0, imageW, imageH, 22, 22, 22, 22, "#fff");
+        scene.mask = mask;
+        print(complete, "daisy", 330, sceneH - 26, 51, 47);
+        const note = plate(complete, 32, sceneH - 22, 204, 43);
+        fitLabel(note, "今天辛苦啦", 8, 0, 165, 43, 22);
+        picture(note, "heart", 157, 9, 28, 26);
+        action(complete, "tasks-room", "回房间", 65, bh - 73, 260, 73, () => this.home());
+        action(complete, "tasks-create", "继续创作", 244, sceneH - 28, 117, 47, () => this.go(this.game.s.active ? this.phase() : "phone"), true, "pill", 16);
         y += bh + 14;
       }
       const statuses = { progress: "进行中", ready: "可领取", claimed: "已领取", locked: "未开放" };
       const rowGap = 5;
-      const rowHeight = Math.max(97, Math.min(130, Math.floor((panel.height - 3 * rowGap) / 3)));
+      const rowHeight = Math.max(smallJournal ? 86 : 94, Math.min(130, Math.floor((panel.height - 3 * rowGap) / 3)));
+      const compact = rowHeight < 108;
       const rowWidth = 326;
       for (const t of sortTasksForDisplay(this.game.tasks[this.tab])) {
         const done = t.status === "claimed";
         const card = new Laya.Sprite();
         card.name = "task:" + t.id + ":" + t.status;
-        card.pos(3, y + 2);
+        card.pos(pageX, y + 2);
         card.size(rowWidth, rowHeight);
         panel.addChild(card);
         sheet(card, 0, 0, rowWidth, rowHeight).mouseEnabled = false;
-        const art2 = t.id.startsWith("fan_") ? t.target >= 1e4 ? "silverBadge" : t.target >= 1e3 ? "goldBadge" : "badge" : t.id.endsWith("_cuts") ? "scissors" : t.id.endsWith("_topics") || t.id === "topic" ? "palette" : t.id === "score" || t.action === "equipment" ? "camera" : t.action === "growth" ? "plus" : "slate";
-        if (t.id.startsWith("fan_")) sprite(card, art2, 7, (rowHeight - 65) / 2, 61, 65, 23);
-        else sprite(card, art2, 9, (rowHeight - 53) / 2, 57, 53, 15);
-        const title = text(card, t.title, 72, 12, 146, 18, ink, true, 25);
-        title.wordWrap = false;
-        if (title.textWidth > title.width) title.fontSize = Math.floor(title.fontSize * title.width / title.textWidth);
+        const art2 = t.id.endsWith("_cuts") ? "scissors" : t.id.endsWith("_topics") || t.id === "topic" ? "palette" : t.id === "score" || t.action === "equipment" ? "camera" : t.action === "growth" ? "plus" : "slate";
+        if (t.id.startsWith("fan_")) {
+          print(card, "sprig", -8, rowHeight - 38, 36, 34);
+          picture(card, t.target >= 1e5 ? "gold" : t.target >= 1e4 ? "silver" : t.target >= 1e3 ? "gold" : "bronze", -11, (rowHeight - 89) / 2, 89, 89);
+        } else sprite(card, art2, 9, (rowHeight - 53) / 2, 57, 53, 15);
         const reward = t.workReward ? t.coins + "金币 · 结算领取" : [t.coins && t.coins + "金币", t.points && t.points + "成长点", t.badge && "徽章"].filter(Boolean).join(" · ");
-        if (reward) {
-          const prize = text(card, reward, 222, 14, 93, 11, "#705134", true, 17);
-          prize.align = "right";
-          prize.wordWrap = false;
-          if (prize.textWidth > prize.width) prize.fontSize = Math.floor(prize.fontSize * prize.width / prize.textWidth);
-        }
-        const description = text(card, t.description, 71, 36, 244, rowHeight < 108 ? 10 : 12, "#845b44", false, 30);
-        description.leading = 1;
-        const countY = rowHeight - 30;
-        const bar = box(card, 70, countY, 91, 14, "#e7cbb4", 7);
+        const detail = button(card, "task-info:" + t.id, "", 3, 2, 212, rowHeight - 4, () => {
+          this.dialog(t.title, t.description + "\n" + reward, "知道了");
+        });
+        detail.graphics.clear();
+        const title = fitLabel(card, t.title, 70, compact ? 6 : 11, 188, 30, compact ? 18 : 20);
+        title.align = "left";
+        const hint = print(card, "question", 275, compact ? 6 : 13, 23, 25);
+        hint.name = "condition-hint";
+        const prompt = button(card, "task-condition:" + t.id, "", 262, 0, 48, 38, () => {
+          this.dialog(t.title, t.description + "\n" + reward, "知道了");
+        });
+        prompt.graphics.clear();
+        const countY = Math.round(rowHeight * 0.67);
+        const barW = medal ? 60 : 80;
+        const bar = box(card, 70, countY, barW, 15, "#e7cbb4", 7);
         const ratio = Math.max(0, Math.min(1, t.current / t.target));
-        if (ratio) bar.graphics.drawRoundRect(0, 0, Math.max(7, 91 * ratio), 14, 6, 6, 6, 6, done ? "#82a95c" : "#9bc456");
-        fitLabel(card, num(Math.min(t.current, t.target)) + "/" + num(t.target), 163, countY - 7, 55, 28, 14);
-        const actionY = rowHeight - 49;
-        if (t.status === "ready") action(card, "claim-task:" + t.id, "领取", 221, actionY, 94, 40, () => this.claimTasks(t.id), true, "gold", 15);
+        if (ratio) {
+          const filled = Math.max(7, barW * ratio);
+          bar.graphics.drawRoundRect(0, 0, filled, 15, 7, 7, 7, 7, done ? "#82a95c" : "#9bc456");
+          bar.graphics.drawLine(4, 4, filled - 3, 4, "#d6eda6", 2);
+        }
+        const target = num(t.target).replace(".00", "");
+        fitLabel(card, num(Math.min(t.current, t.target)) + "/" + target, 76 + barW, countY - 8, 141 - barW, 30, 17);
+        const actionH = compact ? 36 : 41, actionY = rowHeight - actionH - 7;
+        if (reward) {
+          const amount = fitLabel(card, reward, 70, compact ? 30 : 39, compact ? 148 : 178, compact ? 21 : 23, compact ? 15 : 17, "#76432f");
+          amount.align = "left";
+        }
+        if (t.status === "ready") action(card, "claim-task:" + t.id, "领取", 221, actionY, 94, actionH, () => this.claimTasks(t.id), true, "gold", 17);
         else if (t.status === "progress") {
-          const action2 = action(card, "task-go:" + t.id, "去完成", 221, actionY, 94, 40, () => this.go(t.action), true, "pill", 15);
+          const action2 = action(card, "task-go:" + t.id, "去完成", 221, actionY, 94, actionH, () => this.go(t.action), true, "pill", 17);
           action2.mouseEnabled = this.game.unlocked || t.action === "phone";
           action2.alpha = action2.mouseEnabled ? 1 : 0.5;
         } else centered(card, done ? "✓ 已领取" : statuses[t.status], 216, actionY, 101, 15, "#37643b", true, 30);
         y += rowHeight + rowGap;
       }
-      const ready = this.game.readyTaskCount;
-      const claim = action(this.root, "claim-all", ready ? "一键领取 " + ready + " 项奖励" : "暂无待领奖励", 60, this.h - 71, 270, 62, () => this.claimTasks("all"));
+      if (!showClaim) return;
+      const label = ready ? "一键领取" : "暂无待领奖励";
+      const claim = action(this.root, "claim-all", label, 70, this.h - 78, 250, 67, () => this.claimTasks("all"), true, !ready ? "pill" : "action", 19);
+      if (ready) {
+        const title = claim.getChildByName("button-caption");
+        title.x = 49;
+        title.width = 108;
+        title.fontSize = 25;
+        const scope = plate(claim, 158, 16, 77, 34);
+        fitLabel(scope, "全册" + ready + "项", 1, 0, 75, 34, 16);
+      }
       claim.mouseEnabled = ready > 0;
-      claim.alpha = ready ? 1 : 0.6;
     }
     claimTasks(id) {
-      const r = this.game.claimTasks(id);
-      if (!r) return;
+      const groups = this.game.tasks;
+      const task = [...groups.growth, ...groups.daily, ...groups.milestones].find((t) => t.id === id);
+      const reward = this.game.claimTasks(id);
+      if (!reward) return;
       this.remember();
       this.platform.sound("viral");
-      this.rewardSummary = { kind: "task", title: "任务完成！", copy: r.badge ? "这份努力，已收进你的成长手账。\n顶流纪念徽章已收下。" : "这份努力，已收进你的成长手账。", coins: r.coins, points: r.points, count: r.count };
+      this.rewardSummary = {
+        kind: "task",
+        title: task?.title || (id === "daily_pending" ? "往日奖励" : "全册领取") + " · " + reward.count + " 项",
+        copy: reward.badge ? "顶流纪念徽章已收下" : "已领取",
+        coins: reward.coins,
+        points: reward.points,
+        count: reward.count
+      };
       this.render();
     }
     promotion() {
       const reached = this.game.s.studio.celebrations;
-      const unlocks = Object.entries(STAGE_UNLOCKS).filter(([target]) => reached.includes(Number(target))).map(([, copy]) => copy).join("；");
-      this.rewardDialog({ kind: "milestone", title: "新的里程碑！", copy: this.game.title + "，你好！\n" + (unlocks || "新的称号已达成，继续创造下一个纪录。"), fans: Math.max(...reached), accept: () => {
+      const unlocks = Object.entries(STAGE_UNLOCKS).filter(([target]) => reached.includes(Number(target))).map(([, copy]) => "解锁" + copy).join("；");
+      this.rewardDialog({ kind: "milestone", title: "新的里程碑！", copy: unlocks || "新的称号已达成，继续创造下一个纪录。", fans: Math.max(...reached), accept: () => {
         this.game.dismissMilestones();
         this.render();
       } });
@@ -2957,7 +3350,7 @@
       this.milestoneRewardDialog(summary);
     }
     milestoneRewardDialog(summary) {
-      const shade = box(this.root, 0, 0, 390, this.h, "#ffefd84d", 0, "dialog");
+      const shade = this.shade("#ffefd84d", "dialog");
       shade.mouseEnabled = true;
       shade.zOrder = 150;
       const card = new Laya.Sprite();
@@ -2968,37 +3361,62 @@
       card.pos((390 - 390 * scale) / 2, (this.h - 781 * scale) / 2);
       shade.addChild(card);
       const fans = summary.fans || 0;
-      const sash = ribbon(card, fans === 1e4 ? "万粉达成" : "粉丝里程碑", 23, 4, 344);
+      print(card, "leafCorner", -2, 686, 104, 94);
+      const vine = print(card, "leafCorner", 290, 686, 104, 94);
+      vine.x += vine.width;
+      vine.scaleX = -1;
+      print(card, "daisy", -3, 702, 74, 67);
+      print(card, "daisy", 323, 710, 68, 62);
+      picture(card, "wreath", 23, -3, 344, 183);
+      const sash = fitLabel(card, fans === 1e4 ? "万粉达成" : "粉丝里程碑", 86, 59, 218, 63, 40, "#fffef6");
       sash.name = "reward-title";
-      rays(card, 299, 22);
-      picture(card, "sign", 0, 130, 390, 270).name = "reward-sign-hero";
-      const count = fitLabel(card, fans.toLocaleString("en-US"), 53, 132, 280, 80, 58, "#bb382d");
+      sash.stroke = 2.5;
+      sash.strokeColor = "#ca4742";
+      const sign = picture(card, "sign", -17, 170, 424, 294);
+      sign.name = "reward-sign-hero";
+      rays(card, 188, 168);
+      const count = fitLabel(card, fans.toLocaleString("en-US"), 32, 154, 326, 104, 74, "#bb382d");
       count.name = "reward-fans";
-      count.stroke = 3;
+      count.stroke = 5;
       count.strokeColor = "#fff7dc";
-      const reward = sheet(card, 25, 389, 340, 112);
-      if (fans >= 1e4) sprite(reward, "camera", 14, 18, 79, 77, 18);
-      const copy = centered(reward, summary.copy, fans >= 1e4 ? 96 : 8, 7, fans >= 1e4 ? 229 : 324, 17, ink, true, 98);
+      const reward = sheet(card, 30, 456, 330, 101);
+      print(reward, "daisy", 278, -17, 57, 49);
+      const camera = fans === 1e4;
+      if (camera) {
+        const icon = print(reward, "camera", 7, 7, 95, 90);
+        icon.rotation = -7;
+        rays(reward, 97, 23);
+      }
+      const cameraOnly = camera && summary.copy === "解锁" + STAGE_UNLOCKS[1e4];
+      const copy = centered(reward, cameraOnly ? "解锁\n" + STAGE_UNLOCKS[1e4] : summary.copy, camera ? 105 : 10, 5, camera ? 222 : 320, cameraOnly ? 28 : summary.copy.length > 38 ? 15 : 20, ink, true, 100);
       copy.name = "reward-copy";
       const recent = this.game.s.works.slice(-3);
-      const photoY = 526, photoH = 112;
+      const photoY = 566, photoH = 90;
       recent.forEach((work, i) => {
         const photo = new Laya.Sprite();
         photo.name = "milestone-photo:" + work.id;
-        photo.size(104, photoH);
-        photo.pivot(52, photoH / 2);
-        photo.pos(195 + (i - (recent.length - 1) / 2) * 112, photoY + photoH / 2);
-        photo.rotation = (i - (recent.length - 1) / 2) * 5;
+        photo.size(91, photoH);
+        photo.pivot(45.5, photoH / 2);
+        const offset = i - (recent.length - 1) / 2;
+        photo.scale(0.94, 0.94);
+        photo.pos(195 + offset * 91, photoY + photoH / 2 + Math.abs(offset) * 4);
+        photo.rotation = 0;
         card.addChild(photo);
-        photo.graphics.drawRect(0, 0, 104, photoH, "#fff5df", "#b78b63", 1.2);
-        const inset = box(photo, 5, 5, 94, photoH - 19, "#edd1a7", 0);
+        photo.graphics.drawRect(0, 0, 91, photoH, "#fff5df", "#b78b63", 1.2);
+        const inset = box(photo, 5, 5, 81, photoH - 15, "#edd1a7", 0);
         inset.scrollRect = new Laya.Rectangle(0, 0, inset.width, inset.height);
         const room = CATALOG.rooms[work.inputs?.roomTier];
-        if (room && Laya.loader.getRes("resources/" + room)) image(inset, "resources/" + room, 0, 0, inset.width, inset.height, true);
+        if (room && Laya.loader.getRes("resources/" + room)) {
+          const interior = ["softRoom", "softRoom1", "softRoom2"][work.inputs.roomTier];
+          if (interior) coverArt(inset, interior, 0, 0, inset.width, inset.height, 0, 0.45);
+          else image(inset, "resources/" + room, 0, 0, inset.width, inset.height, true);
+        }
         const texture = CATALOG.atlases[work.topicId];
         if (texture && Laya.loader.getRes("resources/" + texture.file)) {
-          const portraitH = inset.height * 2.5;
-          const focusY = work.topicId === "cat" ? 0.4 : 0.29;
+          const danceFrame = (work.shootTaps || 0) % 24;
+          const low = work.topicId === "dance" && (danceFrame === 20 || danceFrame === 22);
+          const portraitH = inset.height * 1.96;
+          const focusY = low ? 0.48 : work.topicId === "cat" ? 0.18 : 0.11;
           this.character(inset, work.shootTaps || 0, work.topicId, (inset.width - portraitH * 256 / 352) / 2, -inset.height * focusY, portraitH);
         } else centered(inset, work.title, 5, 0, inset.width - 10, 11, palette.ink, true, inset.height);
         const tape2 = new Laya.Sprite();
@@ -3013,48 +3431,59 @@
         this.renderer.setStill(this.screen === "room");
         summary.accept?.();
       };
-      action(card, "dialog-primary", "太棒了", 64, 658, 262, 84, close, true, "action", 30);
+      action(card, "dialog-primary", "太棒了", 61, 666, 268, 85, close, true, "action", 30);
+      if (!this.platform.reducedMotion) {
+        this.renderer.setStill(false);
+        const y = sign.y;
+        this.feedback.animate(sign, 380, (t) => {
+          sign.y = y + Math.sin(t * Math.PI) * 5;
+          count.y = 154 + sign.y - y;
+        }, () => {
+          if (this.screen === "room" && this.modal) this.renderer.setStill(true);
+        });
+      }
       action(card, "dialog-close", "×", 337, 3, 45, 45, close, true, "pill");
     }
     taskRewardDialog(summary) {
       const board = this.overlay("dialog");
-      const card = sheet(board, 20, 176, 350, 565, "reward:task");
-      print(card, "prizeBadge", 17, -44, 316, 116).name = "reward-title";
+      const card = sheet(board, 15, 139, 360, 615, "reward:task");
+      print(card, "prizeBadge", 22, -44, 316, 116).name = "reward-title";
       rays(card, 230, -33);
-      const illustration = picture(card, "stamp", 15, 105, 320, 267, true);
+      const illustration = picture(card, "stamp", 7, 119, 346, 265, true);
       illustration.name = "reward-clipboard-hero";
       const clip = new Laya.Sprite();
-      clip.graphics.drawRoundRect(0, 0, 320, 267, 28, 28, 28, 28, "#fff");
+      clip.graphics.drawRoundRect(0, 0, 346, 265, 12, 12, 22, 22, "#fff");
       illustration.mask = clip;
-      const headline = plate(card, 60, 63, 230, 53);
+      const headline = plate(card, 65, 63, 230, 53);
       sprite(headline, "check", 6, 8, 38, 38, 19);
-      fitLabel(headline, (summary.count || 1) + " 项任务完成", 43, 0, 178, 53, 23);
-      print(card, "leafCorner", 8, 332, 65, 57);
-      const bud = print(card, "daisy", 285, 335, 58, 50);
+      fitLabel(headline, summary.title, 43, 0, 178, 53, 23).name = "reward-task-name";
+      print(card, "leafCorner", 6, 346, 65, 57);
+      const bud = print(card, "daisy", 296, 349, 58, 50);
       bud.x += bud.width;
       bud.scaleX = -1;
-      const receipt = plate(card, 35, 381, 280, 72);
+      const receipt = plate(card, 32, 398, 296, 75);
       const amounts = [summary.coins ? "+" + num(summary.coins) + " 钱币" : "", summary.points ? "+" + summary.points + " 成长点" : ""].filter(Boolean).join(" · ");
       chip(receipt, summary.points ? "growth" : "coin", 9, 11, 48, 49);
-      fitLabel(receipt, amounts, 58, 0, 210, 72, 24, ink).name = "reward-ledger";
-      fitLabel(card, summary.copy.includes("徽章") ? "顶流纪念徽章已收下" : "已领取", 14, 454, 320, 24, 14, palette.green).name = "reward-copy";
+      fitLabel(receipt, amounts, 58, 0, 226, 75, 26, "#527726").name = "reward-ledger";
+      const message = summary.copy.includes("徽章") ? "顶流纪念徽章已收下" : "";
+      fitLabel(card, message, 19, 474, 320, 24, 14, palette.green).name = "reward-copy";
       const close = () => {
         this.rewardSummary = null;
         this.closeOverlay(board);
         this.render();
       };
-      action(card, "dialog-primary", "收下奖励", 49, 476, 252, 85, close);
-      action(card, "dialog-close", "×", 303, -8, 45, 45, close, true, "pill");
+      action(card, "dialog-primary", "收下奖励", 54, 498, 252, 85, close);
+      action(card, "dialog-close", "×", 313, -8, 45, 45, close, true, "pill");
     }
     hint(value) {
       this.renderer.wake();
       Laya.timer.clear(this, this.clearToast);
       if (this.toast.destroyed) return;
       this.toast.destroyChildren();
-      const card = box(this.toast, 20, this.h - 175, 350, 82, "#435b46", 18), label = text(card, value, 14, 10, 322, 14, palette.cream, true, 62);
-      label.align = "center";
-      label.valign = "middle";
-      Laya.timer.once(2400, this, this.clearToast);
+      const card = plate(this.toast, 39, Math.round(this.h * 0.2), 312, 49, "#f4f8d9", "#c4cf8d");
+      print(card, "sprig", 9, 10, 31, 29);
+      fitLabel(card, value, 43, 0, 256, 49, 16, "#526b2f");
+      Laya.timer.once(1750, this, this.clearToast);
     }
     clearToast() {
       if (!this.toast.destroyed) {
@@ -3073,7 +3502,10 @@
         } else if (this.screen === "shoot") this.updateShoot();
         else this.updateEdit();
       }
-      if (v && ["edit", "ready", "live"].includes(this.screen)) this.paint(Math.floor(Date.now() / 1e3 * (v.shootTaps || 0) / 7), v.topicId);
+      if (v && this.screen === "edit" && v.phase === "edit") {
+        const elapsed = Math.max(0, Date.now() - this.phaseEnteredAt) % 7e3;
+        this.paint(Math.floor(elapsed * ((v.shootTaps || 0) + 1) / 7e3), v.topicId);
+      }
       if (Date.now() - this.checkAt >= 1e3) {
         this.checkAt = Date.now();
         if (this.game.syncDaily() && ["room", "tasks"].includes(this.screen)) {
