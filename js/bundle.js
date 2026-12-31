@@ -694,10 +694,29 @@
   var STAT_LABELS = { sense: "网感", luck: "幸运", filming: "拍摄", editing: "剪辑", trend: "热点敏感", persistence: "坚持" };
   var FAN_QUESTS = MILESTONES.map((m) => [m[0], "冲刺 " + m[1] + " 粉丝"]);
   var TOPICS = [
-    { id: "cat", title: "小博主的第一支舞", tag: "表情舞蹈", heat: 0 },
-    { id: "pose", title: "表情包挑战", tag: "表情演绎", heat: 4 },
-    { id: "dance", title: "星奇摇挑战", tag: "热门舞蹈", heat: 8 }
+    { id: "cat", title: "小博主的第一支舞", tag: "表情舞蹈", bonus: { views: 15 } },
+    { id: "pose", title: "表情包挑战", tag: "表情演绎", bonus: { fans: 30 } },
+    { id: "dance", title: "星奇摇挑战", tag: "热门舞蹈", bonus: { firstViral: 5 } }
   ];
+  function topicBonusLabel(bonus) {
+    if (!bonus) return "";
+    if (bonus.views) return "播放量 +" + bonus.views + "%";
+    if (bonus.fans) return "新增粉丝 +" + bonus.fans + "%";
+    return bonus.firstViral ? "首轮爆火率+" + bonus.firstViral + "%" : "";
+  }
+  function viewsFor(inputs, base) {
+    const views = Math.round(base * (100 + (inputs.topicBonus?.views || 0)) / 100);
+    return Math.round(views * (inputs.benefits?.viewsFactor || 1));
+  }
+  function addFans(v, base) {
+    const rate = v.inputs.topicBonus?.fans;
+    if (!rate) {
+      v.fans += base;
+      return;
+    }
+    v.baseFans = (v.baseFans || 0) + base;
+    v.fans = Math.round(v.baseFans * (100 + rate) / 100);
+  }
   function initial(seed = Math.floor(Math.random() * 4294967295)) {
     return {
       version: 1,
@@ -936,15 +955,15 @@
     publish() {
       const v = this.s.active;
       if (v?.phase !== "ready") return false;
-      const s = this.s, t = TOPICS.find((t2) => t2.id === v.topicId);
-      v.inputs = { ...s.stats, lamp: s.lamp, audience: s.fans, first: this.first, heat: t.heat, gear: { ...s.studio.gear }, roomTier: s.studio.tier, benefits: { ...this.benefits } };
+      const s = this.s, t = TOPICS.find((t2) => t2.id === v.topicId) || TOPICS[0];
+      v.inputs = { ...s.stats, lamp: s.lamp, audience: s.fans, first: this.first, topicBonus: this.first ? null : { ...t.bonus }, gear: { ...s.studio.gear }, roomTier: s.studio.tier, benefits: { ...this.benefits } };
       v.quality = Math.round(clamp((28 + v.shot * 0.4 + v.cuts.length * 5 + Math.min(12, (s.stats.filming - 1) * 1.2) + v.inputs.benefits.quality) * (s.lamp ? 1.1 : 1), 15, 100));
       v.completion = Math.round(clamp(35 + v.quality * 0.4 + v.cuts.length * 4 + v.inputs.benefits.completion, 0, 95));
       v.phase = "live";
-      v.views = Math.round((180 + v.quality * 2) * v.inputs.benefits.viewsFactor);
+      v.views = viewsFor(v.inputs, 180 + v.quality * 2);
       v.likes = Math.floor(v.views * 0.04);
       v.comments = Math.floor(v.views * 4e-3);
-      v.fans = Math.max(1, Math.floor(v.views * 0.012));
+      addFans(v, Math.max(1, Math.floor(v.views * 0.012)));
       v.history.push({ round: 0, event: "测试流量", delta: v.views, target: v.views, tier: 0 });
       this.save();
       return true;
@@ -955,9 +974,10 @@
       const stop = clamp(0.055 + v.round * 0.025 + (v.round >= 5 ? 0.12 : 0), 0.055, 0.37);
       const sink = clamp(0.24 - (q - 40) * 4e-3 - (a.persistence - 1) * 8e-3, 0.025, 0.32);
       const viral = clamp(0.012 + (q - 50) * 6e-4 + (a.sense - 1) * 15e-4 + (a.luck - 1) * 2e-3 + (a.trend - 1) * 1e-3, 5e-3, 0.12);
-      const boost = clamp(0.2 + (q - 50) * 4e-3 + (a.sense - 1) * 8e-3 + v.inputs.heat * 4e-3, 0.12, 0.46);
+      const boost = clamp(0.2 + (q - 50) * 4e-3 + (a.sense - 1) * 8e-3 + (a.heat || 0) * 4e-3, 0.12, 0.46);
       const budget = 1 - stop - sink, factor = Math.min(1, budget / (viral + boost));
-      return { stop, sink, viral: viral * factor, boost: boost * factor, hold: Math.max(0, budget - (viral + boost) * factor) };
+      const upgrade = v.round === 1 ? Math.min(boost * factor, (a.topicBonus?.firstViral || 0) / 100) : 0;
+      return { stop, sink, viral: viral * factor + upgrade, boost: boost * factor - upgrade, hold: Math.max(0, budget - (viral + boost) * factor) };
     }
     refresh() {
       const v = this.s.active;
@@ -981,11 +1001,11 @@
         delta = Math.round((100 + v.quality * 3) * scale * (0.75 + noise * 0.5) * (event === "爆火" ? 2.4 : event === "推流" ? 1.25 : 0.3));
         if (v.inputs.first) delta = Math.round((event === "推流" ? 520 : 100) * (1 + v.quality / 150));
       }
-      delta = Math.round(delta * (v.inputs.benefits?.viewsFactor || 1));
+      delta = viewsFor(v.inputs, delta);
       v.views += delta;
       v.likes += Math.floor(delta * (0.025 + v.quality * 4e-4));
       v.comments += Math.floor(delta * 6e-3);
-      v.fans += Math.floor(delta * (7e-3 + v.completion * 1e-4) * (1 + Math.min(0.8, (v.inputs.sense - 1) * 0.012)));
+      addFans(v, Math.floor(delta * (7e-3 + v.completion * 1e-4) * (1 + Math.min(0.8, (v.inputs.sense - 1) * 0.012))));
       v.event = event;
       v.history.push({ round: v.round, event, delta, target: v.views, tier: v.tier });
       if (event === "沉没" || event === "停流") {
@@ -2184,7 +2204,9 @@
           ], "#fff");
         }
         centered(b, t.tag, 0, cardH - 50, 119, 20, ink, true, 27);
-        centered(b, available ? t.heat ? "热度 +" + t.heat : "随心记录" : "首创后开放", 0, cardH - 29, 119, 14, palette.muted, true, 20);
+        const benefit = this.game.first ? available ? "新手教学" : "首创后开放" : topicBonusLabel(t.bonus);
+        const color = this.game.first ? palette.muted : ["#287866", "#b44560", "#b04b1c"][i];
+        fitLabel(b, benefit, 5, cardH - 27, 109, 21, 14, color).name = "benefit:" + t.id;
         if (selected) {
           const rim = box(b, 0, 0, 119, cardH, "#00000000", 0);
           rim.graphics.drawRoundRect(1, 1, 117, cardH - 2, 16, 16, 16, 16, null, "#91bc55", 4);
@@ -2574,7 +2596,7 @@
         panel.addChild(band);
         tape(band, 13, 1, -11, "#b5c874");
       }
-      const row = stopped ? Math.floor((panelH - 59) / 3) : Math.min(69, Math.floor(panelH * (compact ? 0.211 : 0.23)));
+      const row = stopped ? Math.floor((panelH - 65) / 3) : Math.min(69, Math.floor(panelH * (compact ? 0.211 : 0.23)));
       const graph = this.feedHistory;
       const paper = panel.getChildByName("metric-separators").graphics;
       paper.clear();
@@ -2615,11 +2637,21 @@
       gain.visible = this.labels.delta.visible = !stopped;
       gain.pos(270, 10 + (row - 41) / 2);
       this.labels.delta.pos(272, gain.y);
-      this.labels.status.text = style.title + " · 第 " + v.round + " 轮";
-      this.labels.status.color = style.ink;
+      const caption = this.labels.status;
+      const footerY = panelH - (stopped ? 54 : 57);
+      caption.text = stopped ? "共推荐 " + v.round + " 轮" : style.title + " · 第 " + v.round + " 轮";
+      caption.color = stopped ? "#884930" : style.ink;
+      caption.fontSize = stopped ? 14 : 15;
+      caption.width = stopped ? 128 : 240;
+      const badge = this.feedStatus.graphics;
+      badge.clear();
+      if (stopped) {
+        badge.drawRoundRect(0, 2, 128, 20, 10, 10, 10, 10, "#ffe6d5");
+        for (const x of [12, 116]) badge.drawCircle(x, 12, 2, "#e88970");
+      }
       this.feedStatus.zOrder = 1;
-      this.feedStatus.pos(0, panel.y + panelH - 57);
-      this.labels.comments.pos(stopped ? 244 : 217, panelH - 57);
+      this.feedStatus.pos(stopped ? panel.x + 102 - 64 : 0, panel.y + footerY);
+      this.labels.comments.pos(stopped ? 222 : 217, footerY);
       this.labels.pull.y = panelH - 34;
       this.labels.pull.text = ended ? v.reason || "本轮推荐已结束" : "下拉刷新作品数据";
       const rows = v.history.slice(-6), g = graph.graphics;
