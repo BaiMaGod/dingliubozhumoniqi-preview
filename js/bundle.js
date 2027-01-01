@@ -1335,6 +1335,7 @@
       this.load = load;
       this.get = get;
       this.pending = /* @__PURE__ */ new Map();
+      this.failed = /* @__PURE__ */ new Set();
     }
     urls(group) {
       if (!Object.prototype.hasOwnProperty.call(this.groups, group)) throw new Error("Unknown resource group: " + group);
@@ -1343,28 +1344,40 @@
     ready(groups) {
       return groups.every((group) => this.urls(group).every((url2) => !!this.get(url2)));
     }
-    async ensure(groups) {
-      await Promise.all([...new Set(groups)].map((group) => this.ensureGroup(group)));
+    progress(groups) {
+      const urls = new Set(groups.flatMap((group) => this.urls(group)));
+      if (!urls.size) return 1;
+      let count = 0;
+      for (const url2 of urls) if (this.get(url2)) count++;
+      return count / urls.size;
     }
-    ensureGroup(group) {
-      const urls = this.urls(group);
-      if (urls.every((url2) => !!this.get(url2))) return Promise.resolve();
-      const current = this.pending.get(group);
-      if (current) return current;
-      const task = Promise.resolve().then(() => this.load(urls.filter((url2) => !this.get(url2)))).then(() => {
-        if (urls.some((url2) => !this.get(url2))) throw new Error("Resource group incomplete: " + group);
+    async ensure(groups) {
+      const urls = new Set(groups.flatMap((group) => this.urls(group)));
+      await Promise.all([...urls].map((url2) => this.ensureFile(url2)));
+    }
+    ensureFile(url2) {
+      if (this.get(url2)) return Promise.resolve();
+      const pending = this.pending.get(url2);
+      if (pending) return pending;
+      const task = Promise.resolve().then(async () => {
+        try {
+          if (!this.get(url2)) await this.load([url2], this.failed.has(url2));
+          if (!this.get(url2)) throw new Error("Resource incomplete: " + url2);
+          this.failed.delete(url2);
+        } catch (error) {
+          this.failed.add(url2);
+          throw error;
+        } finally {
+          this.pending.delete(url2);
+        }
       });
-      this.pending.set(group, task);
-      const clear = () => {
-        if (this.pending.get(group) === task) this.pending.delete(group);
-      };
-      task.then(clear, clear);
+      this.pending.set(url2, task);
       return task;
     }
   };
 
   // src/generated/Catalog.ts
-  var CATALOG = { "groups": { "boot": ["ui-shadow-v161.png"], "room_0": ["comic-room-0-v176.webp"], "room_lamp": ["room-interior-lamp-v103.webp"], "room_1": ["comic-room-1-v176.webp"], "room_2": ["comic-room-2-v176.webp"], "topic_cat": ["peach-cat.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_pose": ["peach-pose.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_dance": ["peach-dance.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_stage": ["topic-stage-v161.webp"], "camera_stage": ["camera-stage-v161.webp"], "comic": ["comic-creator-v170.webp", "comic-idle-v176.webp", "creator-sans-v170.ttf"], "comic_icons": ["comic-abilities-v170.webp"], "comic_feed": ["comic-feed-sunk-v172.webp", "comic-feed-steady-v172.webp", "comic-feed-stopped-v172.webp"], "reference_feed": ["ref-burst-v173.webp", "ref-button-v173.webp", "ref-close-v173.webp", "ref-fans-v173.webp", "ref-hand-v173.webp", "ref-headline-push-v173.webp", "ref-headline-viral-v173.webp", "ref-heart-v173.webp", "ref-hero-push-v173.webp", "ref-hero-viral-v173.webp", "ref-paper-viral-v176.webp", "creator-numbers-v173.ttf", "ref-photo-frame-v175.webp", "ref-pin-v175.webp", "ref-heading-paper-v175.webp", "ref-back-v175.webp", "ref-digits-push-v175.webp", "ref-digits-viral-v175.webp", "ref-state-sunk-v176.webp", "ref-state-steady-v176.webp", "ref-state-push-v176.webp", "ref-state-viral-v176.webp", "ref-state-stopped-v176.webp", "ref-brush-underline-v176.webp", "ref-button-rays-v176.webp"], "reference_hud": ["ref-avatar-ink-v175.webp", "ref-coin-v174.webp", "ref-resource-matte-v175.webp", "ref-fans-v173.webp", "ref-stats-paper-v175.webp", "creator-numbers-v173.ttf", "ref-button-v173.webp"], "task_reward": ["ref-close-v173.webp", "ref-task-hero-v178.webp", "ref-task-paper-v178.webp", "ref-task-brush-v178.webp"], "milestone_reward": ["ref-close-v173.webp", "ref-digits-push-v175.webp", "ref-milestone-hero-v178.webp", "ref-milestone-paper-v178.webp", "ref-milestone-burst-v178.webp", "ref-photo-frame-v175.webp"], "task_screen": ["ref-task-screen-hero-v178.webp", "ref-task-notebook-v178.webp", "ref-heading-paper-v175.webp", "ref-pin-v175.webp", "ref-back-v175.webp", "ref-task-icons-v178.webp"], "home_ui": ["morning-action.webp", "morning-avatar.webp", "morning-bubble.webp", "morning-camera.webp", "morning-cat.webp", "morning-coin.webp", "morning-drink.webp", "morning-equipment.webp", "morning-fans.webp", "morning-gold.webp", "morning-growth.webp", "morning-hand.webp", "morning-hero.webp", "morning-nav.webp", "morning-note.webp", "morning-phone.webp", "morning-pill.webp", "morning-settings.webp", "morning-stars.webp", "morning-works.webp", "peach-sleep.webp"], "morning_0": ["morning-room.webp"], "morning_1": ["morning-room1.webp"], "morning_2": ["morning-room2.webp"], "home_tripod": ["morning-tripod.webp"], "home_font": ["creator-sans-v170.ttf", "studio-round.ttf"], "peach_common": ["peach-paper.webp", "peach-back.webp", "peach-exit.webp", "peach-load.webp", "peach-network.webp", "morning-pill.webp", "morning-gold.webp", "morning-action.webp", "morning-coin.webp", "morning-fans.webp", "morning-growth.webp", "studio-icons.webp", "studio-stationery.webp", "studio-controls.webp", "studio-paper.webp"], "peach_phone": ["peach-weather.webp", "morning-camera.webp", "peach-card0.webp", "peach-card1.webp", "peach-card2.webp", "peach-ideas.webp", "peach-check.webp", "studio-pages.webp"], "peach_shoot": ["peach-weather.webp", "peach-stage.webp", "peach-shutter.webp", "peach-kitten.webp"], "photo_miniatures": ["peach-filmstrip.webp"], "peach_edit": ["peach-filmstrip.webp", "peach-stageSmall.webp", "peach-stage.webp", "peach-kitten.webp", "peach-editing.webp", "peach-star.webp", "peach-flag.webp", "peach-check.webp"], "peach_ready": ["peach-check.webp", "peach-stage.webp", "peach-kitten.webp", "peach-plane.webp"], "peach_result": ["peach-stage.webp", "peach-heart.webp", "peach-kitten.webp", "studio-book.webp", "morning-camera.webp"], "peach_live": ["peach-sunk.webp", "studio-pages.webp", "peach-steady.webp", "peach-push.webp", "peach-stop.webp", "peach-viral.webp", "peach-heart.webp", "studio-feed.webp", "peach-card0.webp", "peach-card1.webp", "peach-card2.webp"], "peach_growth": ["peach-grow.webp", "peach-sense.webp", "peach-luck.webp", "peach-filming.webp", "peach-editing.webp", "peach-trend.webp", "peach-persistence.webp", "peach-level.webp", "peach-emptyPot.webp", "studio-scenes.webp"], "peach_works": ["peach-album.webp", "peach-heart.webp", "peach-kitten.webp", "peach-empty.webp", "studio-pages.webp", "studio-book.webp", "peach-stage.webp", "morning-camera.webp"], "peach_equipment": ["peach-gear.webp", "peach-light.webp", "peach-basic.webp", "peach-cozy.webp", "peach-lamp.webp", "peach-mic.webp", "peach-computer.webp", "peach-filming.webp", "morning-phone.webp", "morning-tripod.webp", "studio-pages.webp", "studio-scenes.webp"], "peach_tasks": ["peach-heart.webp", "peach-goals.webp", "peach-daily.webp", "peach-fans.webp", "peach-stamp.webp", "peach-rest.webp", "peach-finished.webp", "peach-sign.webp", "peach-wreath.webp", "peach-bronze.webp", "peach-gold.webp", "peach-silver.webp", "peach-filming.webp", "peach-star.webp", "peach-check.webp", "studio-pages.webp", "studio-book.webp"], "peach_owned_lamp": ["peach-lamp.webp"], "peach_owned_mic": ["peach-mic.webp"], "peach_owned_computer": ["peach-computer.webp"], "peach_owned_camera": ["peach-filming.webp"], "peach_splash": ["peach-load.webp"], "room_preview": ["peach-rooms.webp"] }, "atlases": { "cat": { "file": "peach-cat.webp", "count": 24 }, "pose": { "file": "peach-pose.webp", "count": 12 }, "dance": { "file": "peach-dance.webp", "count": 24 } }, "rooms": ["morning-room.webp", "morning-room1.webp", "morning-room2.webp"] };
+  var CATALOG = { "groups": { "boot": ["ui-shadow-v161.png"], "topic_cat": ["peach-cat.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_pose": ["peach-pose.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_dance": ["peach-dance.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "home_ui": ["morning-drink.webp", "morning-hero.webp", "morning-phone.webp", "morning-settings.webp", "morning-stars.webp", "peach-sleep.webp"], "morning_0": ["morning-room.webp"], "morning_1": ["morning-room1.webp"], "morning_2": ["morning-room2.webp"], "home_tripod": ["morning-tripod.webp"], "home_font": ["creator-sans-v170.ttf", "studio-round.ttf"], "peach_common": ["peach-load.webp", "peach-network.webp", "morning-pill.webp", "morning-gold.webp", "morning-action.webp", "morning-coin.webp", "morning-fans.webp", "studio-icons.webp", "studio-controls.webp", "studio-paper.webp"], "peach_phone": ["peach-ideas.webp", "studio-pages.webp"], "peach_shoot": ["peach-weather.webp", "peach-stage.webp", "peach-shutter.webp", "peach-kitten.webp", "peach-exit.webp"], "photo_miniatures": ["peach-filmstrip.webp", "peach-stepsSmall.webp"], "peach_edit": ["peach-filmstrip.webp", "peach-stageSmall.webp", "peach-stage.webp", "peach-kitten.webp", "peach-editing.webp", "peach-star.webp", "peach-flag.webp", "peach-check.webp", "peach-exit.webp"], "peach_ready": ["peach-check.webp", "peach-stage.webp", "peach-kitten.webp", "peach-plane.webp", "studio-stationery.webp", "peach-exit.webp"], "peach_result": ["peach-stage.webp", "peach-heart.webp", "peach-kitten.webp", "studio-book.webp", "morning-camera.webp", "peach-exit.webp", "morning-growth.webp"], "peach_live": ["peach-sunk.webp", "studio-pages.webp", "peach-steady.webp", "peach-push.webp", "peach-stop.webp", "peach-viral.webp", "peach-heart.webp", "studio-feed.webp", "ref-fans-v173.webp", "ref-heart-v173.webp", "studio-stationery.webp", "peach-exit.webp"], "peach_growth": ["peach-grow.webp", "peach-sense.webp", "peach-luck.webp", "peach-filming.webp", "peach-editing.webp", "peach-trend.webp", "peach-persistence.webp", "peach-level.webp", "peach-emptyPot.webp", "studio-scenes.webp", "morning-growth.webp"], "peach_works": ["peach-album.webp", "peach-heart.webp", "peach-kitten.webp", "peach-empty.webp", "studio-pages.webp", "studio-book.webp", "peach-stage.webp", "morning-camera.webp"], "peach_equipment": ["peach-gear-actions.webp", "peach-gear.webp", "peach-light.webp", "peach-basic.webp", "peach-cozy.webp", "peach-lamp.webp", "peach-mic.webp", "peach-computer.webp", "peach-filming.webp", "morning-phone.webp", "morning-tripod.webp", "studio-pages.webp", "studio-scenes.webp"], "peach_tasks": ["peach-heart.webp", "peach-goals.webp", "peach-daily.webp", "peach-fans.webp", "peach-stamp.webp", "peach-rest.webp", "peach-finished.webp", "peach-sign.webp", "peach-wreath.webp", "peach-bronze.webp", "peach-gold.webp", "peach-silver.webp", "peach-filming.webp", "peach-star.webp", "peach-check.webp", "studio-pages.webp", "studio-book.webp", "morning-growth.webp"], "peach_owned_lamp": ["peach-lamp.webp"], "peach_owned_mic": ["peach-mic.webp"], "peach_owned_computer": ["peach-computer.webp"], "peach_owned_camera": ["peach-filming.webp"], "peach_splash": ["peach-load.webp"], "room_preview": ["peach-rooms.webp"], "home_returning": ["morning-cat.webp", "morning-equipment.webp", "morning-growth.webp", "morning-nav.webp", "morning-note.webp", "morning-works.webp"], "home_resume": ["morning-camera.webp", "peach-exit.webp"] }, "atlases": { "cat": { "file": "peach-cat.webp", "count": 24 }, "pose": { "file": "peach-pose.webp", "count": 12 }, "dance": { "file": "peach-dance.webp", "count": 24 } }, "rooms": ["morning-room.webp", "morning-room1.webp", "morning-room2.webp"] };
 
   // src/Feedback.ts
   var Feedback = class {
@@ -1489,9 +1502,11 @@
       this.background = new Laya.Sprite();
       this.root = new Laya.Sprite();
       this.view = this.platform.layout();
-      // Missing resources bypass cached failure records so retries reach the host.
-      this.resources = new ResourceLoader(CATALOG.groups, (urls) => Laya.loader.load(urls, { ignoreCache: true }), (url2) => Laya.loader.getRes(url2));
+      // Only failed files bypass the engine cache on the next request.
+      this.resources = new ResourceLoader(CATALOG.groups, (urls, retry) => Laya.loader.load(urls, { ignoreCache: retry }), (url2) => Laya.loader.getRes(url2));
       this.busy = false;
+      this.hasScene = false;
+      this.pendingTopic = null;
       this.starting = true;
       this.target = "room";
       this.requestId = 0;
@@ -1533,6 +1548,33 @@
         this.game.syncDaily();
         this.go(this.screen);
       };
+      // Queue just the next likely screen after the current one has rendered.
+      this.warmNext = () => {
+        if (this.destroyed || this.suspended || this.busy) return;
+        if (this.screen === "result") {
+          this.resources.ensure(["home_ui", "home_returning", "peach_phone"]).catch(() => {
+          });
+          return;
+        }
+        const next = {
+          room: this.game.s.active ? this.phase() : "phone",
+          phone: "shoot",
+          shoot: "edit",
+          edit: "ready",
+          ready: "live",
+          live: "result"
+        };
+        const screen = next[this.screen];
+        if (!screen) return;
+        const groups = this.screen === "phone" ? ["peach_shoot", "topic_" + (this.game.first ? "cat" : this.selectedTopic)] : this.groups(screen);
+        this.resources.ensure(groups).catch(() => {
+        });
+      };
+      this.waitingHint = () => {
+        if (!this.busy || this.destroyed) return;
+        this.hint("正在加载…");
+        Laya.timer.clear(this, this.clearToast);
+      };
       this.render = () => {
         if (this.destroyed || this.busy) return;
         this.renderer.setStill(this.screen === "room" || this.screen === "tasks");
@@ -1563,11 +1605,7 @@
           box(this.root, 0, heroHeight - 2, 390, this.h - heroHeight + 2, growth ? "#fff3e9a1" : "#fae7d9", 0).mouseEnabled = false;
           const headroom = this.view.y / this.view.scale;
           if (growth) coverArt(this.root, "plant", 0, -headroom, 390, heroHeight + headroom, 0, 0.32);
-          else if (this.h < 745) {
-            const width = Math.ceil(heroHeight * 768 / 575);
-            box(this.root, 0, 0, 390, heroHeight, "#fff0dc", 0).mouseEnabled = false;
-            coverArt(this.root, "studio", (390 - width) / 2, 0, width, heroHeight, 12, 0.5);
-          } else coverArt(this.root, "studio", 0, -headroom, 390, heroHeight + headroom, 0, 0.04);
+          else coverArt(this.root, "studio", 0, -headroom, 390, heroHeight + headroom, 0, this.h < 745 ? 0.54 : 0.04);
         }
         this.root.name = "creator-game:" + this.screen;
         if (this.screen === "room") {
@@ -1605,6 +1643,10 @@
       Laya.stage.addChild(this.background);
       Laya.stage.addChild(this.root);
       this.platform.bindLifecycle({ hidden: this.hide, shown: this.show, checkpoint: () => this.game.save(), resize: this.resize });
+      Laya.stage.on(Laya.Event.MOUSE_UP, this, (event) => {
+        const native = event.nativeEvent;
+        if (native?.type === "touchend" && native.cancelable) native.preventDefault();
+      });
       Laya.stage.on(Laya.Event.MOUSE_UP, this, this.endPull);
       Laya.stage.on(Laya.Event.MOUSE_MOVE, this, this.movePull);
       Laya.stage.on(Laya.Event.KEY_DOWN, this, this.keyDown);
@@ -1623,20 +1665,18 @@
       if (this.game.s.studio.celebrations.length || this.rewardSummary) groups.push("peach_tasks");
       if (screen === "room") {
         groups.push("home_ui");
+        if (this.game.unlocked || this.game.s.active) groups.push("home_returning");
+        if (this.game.s.active) groups.push("home_resume");
         for (const e of EQUIPMENT) if (e.id !== "tripod" && this.game.s.studio.gear[e.id]) groups.push("peach_owned_" + e.id);
       }
       if (screen === "upgrade") {
         groups.push("room_preview");
         if (this.game.s.studio.tier > 0) groups.push("morning_2");
       }
-      if (screen === "phone") groups.push("topic_" + (this.game.first ? "cat" : this.selectedTopic));
-      if (["shoot", "edit", "ready", "result"].includes(screen)) groups.push("topic_" + (this.game.s.active?.topicId || "cat"));
-      if (screen === "works") for (const topic of TOPICS) {
-        if (this.game.s.works.some((v) => v.topicId === topic.id)) groups.push("topic_" + topic.id);
-      }
-      if (this.game.s.studio.celebrations.length) groups.push("photo_miniatures");
+      if (["shoot", "edit", "ready", "result"].includes(screen)) groups.push("topic_" + (this.game.s.active?.topicId || this.pendingTopic || "cat"));
+      if (screen === "works" && this.game.s.works.length || this.game.s.studio.celebrations.length)
+        groups.push("photo_miniatures");
       if (this.game.s.studio.celebrations.length) for (const work of this.game.s.works.slice(-3)) {
-        if (CATALOG.atlases[work.topicId]) groups.push("topic_" + work.topicId);
         if (work.inputs && Number.isInteger(work.inputs.roomTier) && CATALOG.rooms[work.inputs.roomTier]) groups.push("morning_" + work.inputs.roomTier);
       }
       return groups;
@@ -1703,7 +1743,7 @@
             Laya.timer.clear(this, update);
             return;
           }
-          const ratio = groups.filter((g) => this.resources.ready([g])).length / groups.length;
+          const ratio = this.resources.progress(groups);
           title.text = "准备中  " + Math.floor(ratio * 100) + "%";
           track.graphics.clear();
           track.graphics.drawRoundRect(0, 0, 250, 21, 10, 10, 10, 10, "#efd6bc", "#fffdfa", 2);
@@ -1737,21 +1777,37 @@
     }
     go(screen) {
       if (this.destroyed || this.starting) return;
+      Laya.timer.clear(this, this.warmNext);
+      Laya.timer.clear(this, this.waitingHint);
+      if (screen !== "shoot") this.pendingTopic = null;
       this.remember();
       this.target = screen;
       const id = ++this.requestId, groups = this.groups(screen);
       const activate = () => {
         if (this.destroyed || id !== this.requestId) return;
+        if (screen === "shoot" && this.pendingTopic) {
+          const topic = this.pendingTopic;
+          this.pendingTopic = null;
+          if (!this.game.start(topic)) {
+            this.go(this.phase());
+            return;
+          }
+          this.platform.sound();
+        }
         this.game.tick();
         const next = screen === "result" && this.game.s.active?.phase === "ended" ? "result" : ["shoot", "edit", "ready", "live", "result"].includes(screen) ? this.phase() : screen;
         if (next !== screen && !this.resources.ready(this.groups(next))) {
           this.go(next);
           return;
         }
+        Laya.timer.clear(this, this.waitingHint);
+        this.root.mouseEnabled = true;
         this.busy = false;
         if (this.screen !== next) this.phaseEnteredAt = Date.now();
         this.screen = next;
         this.render();
+        this.hasScene = true;
+        Laya.timer.once(next === "room" ? 350 : 150, this, this.warmNext);
         if (this.platform.storage.recovered) {
           this.platform.storage.recovered = false;
           this.game.save();
@@ -1763,9 +1819,17 @@
         return;
       }
       this.busy = true;
-      this.loading();
+      this.drag = null;
+      if (this.hasScene) {
+        this.root.mouseEnabled = false;
+        Laya.timer.once(240, this, this.waitingHint);
+      } else this.loading();
       this.resources.ensure(groups).then(activate, () => {
-        if (!this.destroyed && id === this.requestId) this.loading(true);
+        if (this.destroyed || id !== this.requestId) return;
+        Laya.timer.clear(this, this.waitingHint);
+        this.root.mouseEnabled = true;
+        this.hasScene = false;
+        this.loading(true);
       });
     }
     steps() {
@@ -1802,9 +1866,9 @@
       back(this.root, () => this.home());
       if (this.screen === "equipment") {
         print(this.root, "gearTitle", 57, 15, 175, 49, true);
-        chip(this.root, "pill", 254, 4, 128, 36);
-        chip(this.root, "coin", 262, 7, 30, 30);
-        fitLabel(this.root, num(this.game.s.wallet), 295, 4, 78, 36, 21);
+        chip(this.root, "pill", 254, 17, 128, 40);
+        chip(this.root, "coin", 262, 22, 30, 30);
+        fitLabel(this.root, num(this.game.s.wallet), 295, 17, 78, 40, 21);
       } else if (this.screen === "works") {
         const title = plate(this.root, 84, 12, 191, 51);
         fitLabel(title, "我的作品", 0, 0, 191, 51, 26);
@@ -2217,10 +2281,9 @@
       action(this.root, "start:" + topic, "开始拍摄", 43, Math.min(h - 99, Math.max(h - 114, cardTop + offset + cardH + 22)), 304, 90, () => this.startVideo(topic), true, "action", 26);
     }
     startVideo(topic) {
-      if (this.game.start(topic)) {
-        this.platform.sound();
-        this.go("shoot");
-      }
+      if (this.busy) return;
+      this.pendingTopic = topic;
+      this.go("shoot");
     }
     stageArt(y, height, tap) {
       const view = new Laya.Sprite();
@@ -2268,19 +2331,19 @@
     drawFrame(node, frame, topic) {
       const spec = CATALOG.atlases[topic];
       if (!spec) return;
-      const texture = Laya.loader.getRes("resources/" + spec.file);
-      if (!texture) return;
       const i = (Math.floor(frame) % spec.count + spec.count) % spec.count;
       node.name = "performer:frame:" + i;
       node.graphics.clear();
       if (this.keyPose(node, topic, i)) return;
-      const thumb = node.height <= 158 ? Laya.loader.getRes(url("filmstrip")) : null;
+      const texture = Laya.loader.getRes("resources/" + spec.file);
+      const thumb = node.height <= 158 || !texture ? Laya.loader.getRes(url("filmstrip")) : null;
       if (thumb) {
         const cell = (topic === "cat" ? 0 : topic === "dance" ? 24 : 48) + i;
         node.scrollRect = new Laya.Rectangle(0, 0, node.width, node.height);
         node.graphics.drawImage(thumb, -(cell % 4) * node.width, -Math.floor(cell / 4) * node.height, node.width * 4, node.height * 15);
         return;
       }
+      if (!texture) return;
       node.scrollRect = new Laya.Rectangle(0, 0, node.width, node.height);
       node.graphics.drawImage(texture, -(i % 4) * node.width, -Math.floor(i / 4) * node.height, node.width * 4, node.height * spec.count / 4);
     }
@@ -2993,7 +3056,17 @@
               tint.mouseEnabled = false;
             }
             const height = w > 220 ? Math.min(h * 1.81, w * 2.16) : h * (cat ? 1.57 : dance ? 1.66 : 1.92);
-            this.character(crop, v.shootTaps || 0, v.topicId, (w - height * 256 / 352) / 2 + (cat ? w * 0.12 : 0), -height * (w > 220 ? 0.012 : 0.04), height);
+            const actor = this.character(crop, v.shootTaps || 0, v.topicId, (w - height * 256 / 352) / 2 + (cat ? w * 0.12 : 0), -height * (w > 220 ? 0.012 : 0.04), height);
+            if (w > 220 && CATALOG.atlases[v.topicId]) {
+              const group = "topic_" + v.topicId;
+              if (!this.resources.ready([group])) this.resources.ensure([group]).then(() => {
+                if (!actor.destroyed && !this.destroyed) {
+                  this.drawFrame(actor, v.shootTaps || 0, v.topicId);
+                  this.renderer.wake();
+                }
+              }, () => {
+              });
+            }
             if (cat) picture(crop, "kitten", 0, h * 0.33, w * 0.42, h * 0.67);
             else if (dance) print(crop, "notes", w * 0.73, h * 0.05, w * 0.22, h * 0.22);
             else picture(crop, "heart", w * 0.77, h * 0.06, w * 0.18, h * 0.18);
@@ -3058,50 +3131,88 @@
       print(this.root, "daisy", 330, this.h - 66, 54, 52);
       action(this.root, "works-create", this.game.s.active ? "继续创作" : "再拍一条", 58, this.h - 96, 274, 85, () => shoot(this.albumTopic), true, "action", 28);
     }
+    /** One device-only sheet, five equally padded rows. The labels stay live. */
+    gearAction(parent, name, x, y, w, h, state, label, action2) {
+      const row = { buy: 0, equipped: 1, owned: 2, locked: 3, short: 3, room: 4 }[state];
+      const b = button(parent, name, "", x, y, w, h, action2 || (() => {
+      }), !!action2);
+      const cap = b.getChildByName("button-caption");
+      const skin2 = Laya.loader.getRes(url("gear-actions"));
+      if (skin2) {
+        b.graphics.clear();
+        const top = row / 5, bottom = (row + 1) / 5;
+        b.graphics.drawTexture(skin2, 0, 0, w, h, null, 1, null, null, [0, top, 1, top, 1, bottom, 0, bottom]);
+      }
+      b.alpha = 1;
+      const coin = state === "buy" || state === "short";
+      const size = state === "room" ? 24 : state === "locked" ? 19 : 21;
+      cap.text = label;
+      cap.wordWrap = false;
+      cap.color = ["#793826", "#285b44", "#496022", "#60536c", "#613920"][row];
+      cap.fontSize = state === "locked" ? 14 : state === "room" ? 16 : 15;
+      const available = w - size - 24;
+      if (cap.textWidth > available) cap.fontSize = Math.max(10, Math.floor(cap.fontSize * available / cap.textWidth));
+      const tw = Math.ceil(cap.textWidth) + 2;
+      const left = Math.round((w - size - 4 - tw) / 2);
+      cap.x = left + size + 4;
+      cap.width = tw;
+      cap.y = -1;
+      const iy = Math.round((h - size) / 2) - 1;
+      if (coin) chip(b, "coin", left, iy, size, size);
+      else if (state === "room") sprite(b, "homeIcon", left, iy + 2, size, size - 3, 7);
+      else sprite(b, state === "locked" ? "key" : "check", left, iy, size, size, Math.floor(size / 2));
+      if (action2 && !this.platform.reducedMotion) {
+        b.pivot(w / 2, h / 2);
+        b.pos(x + w / 2, y + h / 2);
+        b.on(Laya.Event.MOUSE_DOWN, b, () => b.scale(0.96, 0.94));
+        b.on(Laya.Event.MOUSE_UP, b, () => this.feedback.pulse(b, 0.035));
+      }
+      return b;
+    }
     equipment() {
       const panel = this.scroll(78), s = this.game.s;
       panel.height = this.h - 86;
-      const base = Math.min(208, Math.round(this.h * 0.245)), step = Math.min(184, Math.floor((this.h - base - 84) / 3));
-      const upgrade = action(this.root, "room-upgrades", "房间升级", 9, 65, 126, 44, () => this.go("upgrade"), true, "pill", 17);
-      const caption = upgrade.getChildByName("button-caption");
-      caption.x = 35;
-      caption.width = 86;
-      sprite(upgrade, "homeIcon", 10, 10, 27, 24, 8);
-      upgrade.zOrder = 3;
-      box(panel, 0, base - 4, 358, step * 3, "#fae7d9", 0).mouseEnabled = false;
-      const phone = plate(panel, 4, base, 171, step - 7);
-      const imageH = step - 82;
-      chip(phone, "phone", 85 - imageH * 0.29, 8, imageH * 0.58, imageH);
-      fitLabel(phone, "手机", 0, imageH + 6, 171, 27, 20);
-      fitLabel(phone, "✓ 已拥有", 0, imageH + 34, 171, 34, 17, "#537833");
+      const base = Math.min(208, Math.round(this.h * 0.245));
+      const step = Math.min(187, Math.floor((panel.height - base) / 3)), cardH = step - 7;
+      const compact = step < 166, buttonH = compact ? 32 : 36, buttonY = cardH - buttonH - 9;
+      const titleY = buttonY - (compact ? 39 : 45);
+      this.gearAction(this.root, "room-upgrades", 11, 68, 121, 39, "room", "房间升级", () => this.go("upgrade")).zOrder = 3;
+      const phone = plate(panel, 4, base, 171, cardH);
+      const phoneH = titleY + 5;
+      chip(phone, "phone", (171 - phoneH * 0.58) / 2, 7, phoneH * 0.58, phoneH);
+      fitLabel(phone, "手机", 0, titleY + 11, 171, 23, 18);
+      this.gearAction(phone, "phone-owned", 19, buttonY, 133, buttonH, "owned", "已拥有");
       EQUIPMENT.forEach((e, i) => {
-        const index = i + 1, owned = s.studio.gear[e.id], locked = !owned && s.fans < e.fans;
-        const item = plate(
-          panel,
-          4 + index % 2 * 178,
-          base + Math.floor(index / 2) * step,
-          171,
-          step - 7,
-          !owned && !locked ? "#fff5dd" : "#fff9ee",
-          !owned && !locked ? "#f8b241" : "#efc79f"
-        );
+        const index = i + 1, owned = s.studio.gear[e.id];
+        const status = owned ? "equipped" : s.fans < e.fans ? "locked" : s.wallet < e.price ? "short" : "buy";
+        const item = plate(panel, 4 + index % 2 * 178, base + Math.floor(index / 2) * step, 171, cardH);
         item.mouseEnabled = true;
-        if (e.id === "tripod") chip(item, "tripod", 85 - imageH / 2, 4, imageH, imageH);
-        else picture(item, e.id === "camera" ? "filming" : e.id, 24, 3, 123, imageH);
-        if (locked) sprite(item, "key", 135, 7, 29, 30, 12);
-        if (owned) sprite(item, "check", 134, 5, 31, 31, 15);
-        fitLabel(item, e.name, 3, imageH, 165, 25, 17);
-        fitLabel(item, e.benefit, 3, imageH + 21, 165, 19, 16, "#70432f");
-        const reason = owned ? "已装备" : s.fans < e.fans ? num(e.fans) + "粉丝解锁" : s.wallet < e.price ? "还差 " + num(e.price - s.wallet) + " 钱币" : "购买 · " + e.price + " 钱币";
-        const buy = action(item, "buy:" + e.id, reason, 12, step - 44, 147, 35, () => this.dialog(e.name, e.benefit + "\n价格：" + e.price + " 钱币\n购买后从下一条作品开始生效。", "确认购买", () => {
-          if (this.game.buyEquipment(e.id)) {
-            this.remember();
-            this.platform.sound();
-            this.render();
-            this.hint("新装备已摆进房间");
+        const imageH = titleY - 8;
+        if (e.id === "tripod") chip(item, "tripod", (171 - imageH) / 2, 7, imageH, imageH);
+        else picture(item, e.id === "camera" ? "filming" : e.id, 24, 7, 123, imageH);
+        fitLabel(item, e.name, 5, titleY, 161, compact ? 19 : 22, compact ? 16 : 17);
+        fitLabel(item, e.benefit, 6, titleY + (compact ? 19 : 22), 159, 17, compact ? 12 : 13, "#895e48");
+        const threshold = num(e.fans).replace(/\.00(?=万|亿)/, "");
+        const label = owned ? "已装备" : status === "locked" ? threshold + "粉丝解锁" : status === "short" ? "还差 " + num(e.price - s.wallet) : num(e.price) + " 购买";
+        const purchase = () => this.dialog(e.name, e.benefit + "\n价格：" + e.price + " 钱币\n购买后从下一条作品开始生效。", "确认购买", () => {
+          if (!this.game.buyEquipment(e.id)) return;
+          this.remember();
+          this.platform.sound();
+          this.render();
+          this.hint("新装备已摆进房间");
+          if (this.platform.reducedMotion) return;
+          const cx = 16 + 4 + index % 2 * 178 + 85;
+          const cy = 78 + base + Math.floor(index / 2) * step + buttonY + buttonH / 2;
+          for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
+            const star = print(this.toast, "star", cx + side * 37 - 10, cy - 10, 18 + k * 3, 17 + k * 2);
+            this.feedback.animate(star, 530, (p) => {
+              star.pos(cx + side * (37 + (k + 1) * 10 * p) - star.width / 2, cy - 10 - (22 + k * 18) * p);
+              star.alpha = 1 - p * p;
+            }, () => star.destroy(), k * 45);
           }
-        }, "暂不购买"), !owned && s.fans >= e.fans && s.wallet >= e.price, locked || owned ? "pill" : "gold", 16);
-        if (!buy.mouseEnabled) buy.alpha = 0.95;
+        }, "暂不购买");
+        const w = owned ? 133 : 147;
+        this.gearAction(item, "buy:" + e.id, (171 - w) / 2, buttonY, w, buttonH, status, label, status === "buy" ? purchase : void 0);
       });
     }
     /** Keep the comparison separate from the shop grid and reserve both captions. */
@@ -3444,7 +3555,7 @@
           else image(inset, "resources/" + room, 0, 0, inset.width, inset.height, true);
         }
         const texture = CATALOG.atlases[work.topicId];
-        if (texture && Laya.loader.getRes("resources/" + texture.file)) {
+        if (texture && Laya.loader.getRes(url("filmstrip"))) {
           const danceFrame = (work.shootTaps || 0) % 24;
           const low = work.topicId === "dance" && (danceFrame === 20 || danceFrame === 22);
           const portraitH = inset.height * 1.96;

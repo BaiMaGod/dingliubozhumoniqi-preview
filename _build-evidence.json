@@ -2,7 +2,7 @@
   "gameVersion": "1.6.2",
   "engine": "LayaAir",
   "engineVersion": "3.4.0",
-  "builtAt": "2026-12-31T10:58:39.771Z",
+  "builtAt": "2027-01-01T07:06:50.861Z",
   "officialBuild": true,
   "browserSmokePassed": true,
   "platformSmokePassed": true,
@@ -20,8 +20,8 @@
     },
     {
       "path": "fileconfig.json",
-      "bytes": 3605,
-      "sha256": "7278da1dbc3367a45ae118a9e4ecb99875fda8f4a80f38a59ad2da9a732b932a"
+      "bytes": 2191,
+      "sha256": "1d9c5823a0a64d087672e9cefac657f02fe5d8db57d6ca653a291029131f84ef"
     },
     {
       "path": "index.html",
@@ -30,8 +30,8 @@
     },
     {
       "path": "js/bundle.js",
-      "bytes": 177224,
-      "sha256": "1f06c97ae348979d711a921de7e2567d6f132acffc867e78eafb49e54cb661ca"
+      "bytes": 180188,
+      "sha256": "cbb2c1bc44b6915c2166fc0e3d412f0569a47488daeb6e5116c8a3b35b0c0557"
     },
     {
       "path": "js/index.js",
@@ -74,94 +74,29 @@
       "sha256": "d60f5cc833c60e8e0a0b7d49e44b800504e26b5c1a33e5616333186b713fc99c"
     },
     {
-      "path": "resources/camera-stage-v161.webp",
-      "bytes": 2154,
-      "sha256": "7bdc23c70fbb2c80e08108e16ad2a10745eaa2e31af9460dd6a61cd888ee0fb9"
-    },
-    {
-      "path": "resources/comic-abilities-v170.webp",
-      "bytes": 369968,
-      "sha256": "d915911402e7bbffe1f93b668a686a0f39663948e4832f0afb31d1d1d47fc1bc"
-    },
-    {
-      "path": "resources/comic-creator-v170.webp",
-      "bytes": 212984,
-      "sha256": "2ba5d37c78b1caad44631d6eb0030af60c35f6279d8151b2d51dc2f144de3042"
-    },
-    {
-      "path": "resources/comic-feed-steady-v172.webp",
-      "bytes": 416524,
-      "sha256": "c2470aac0e4fd063bf9b9139c349673b3b4915a49f77d3167a082b0bd3446a4f"
-    },
-    {
-      "path": "resources/comic-feed-stopped-v172.webp",
-      "bytes": 421190,
-      "sha256": "0e83b9132a50369c6541e8affef4604e1d6c1717e55c8902ed4ec1d1a0392ba3"
-    },
-    {
-      "path": "resources/comic-feed-sunk-v172.webp",
-      "bytes": 417938,
-      "sha256": "45281715fa12a2eb2b6b6f0767e2d9284f0e610997674581cf1e3be111000989"
-    },
-    {
-      "path": "resources/comic-idle-v176.webp",
-      "bytes": 417838,
-      "sha256": "3267b7b581a95853cde117c329065564a46fef97629ea4b80d5fa59835af0574"
-    },
-    {
-      "path": "resources/comic-room-0-v176.webp",
-      "bytes": 371106,
-      "sha256": "80281387bf6189be48d31d41a4a63f32d48353cc43187675a7d31a058615428f"
-    },
-    {
-      "path": "resources/comic-room-1-v176.webp",
-      "bytes": 398800,
-      "sha256": "fee81f629c41e65d83227b0fad2b528c9b7168951bd5dd10c7ebcf2d3d6d52d0"
-    },
-    {
-      "path": "resources/comic-room-2-v176.webp",
-      "bytes": 403614,
-      "sha256": "b5d641c8b9ae23c97020ad43e1395f007ad6f42fe0f329e229aa2f34eb0b78a5"
-    },
-    {
-      "path": "resources/creator-numbers-v173.ttf",
-      "bytes": 2404,
-      "sha256": "ab84a41f5550a94c4d5137299a5c67022ca9bcef920d0db7743ab5fbeafa2f0b"
-    },
-    {
       "path": "resources/creator-sans-v170.ttf",
       "bytes": 225480,
       "sha256": "9677912bbeb9de6e415d962bac4057857b837a6b3c5b1135c67655602f019746"
     },
     {
       "path": "resources/morning-action.webp",
-      "bytes": 41960,
-      "sha256": "ebb688b3ede8a8725e74d03b7967de805d8f84eb6548a59c001c13c68b88eaec"
-    },
-    {
-      "path": "resources/morning-avatar.webp",
-      "bytes": 109592,
-      "sha256": "ec9e64c505200a33259a25690f6e4cb1ba106f30b1af9db2df05a4e4646b81cd"
-    },
-    {
-      "path": "resources/morning-bubble.webp",
-      "bytes": 12144,
-      "sha256": "1c8513901c77b61aba132f946b7118b8c4e36102a1d27e4b27d600333fd0a67c"
+      "bytes": 9138,
+      "sha256": "4a8677453741c866bd03e8ea9c2f9dcd2b22edf12cddc04079daec5674b2b1b2"
     },
     {
       "path": "resources/morning-camera.webp",
-      "bytes": 65830,
-      "sha256": "d59dcd4106844fa356189672c581ff9ea6b4a0c02315696efd451234cba9d55a"
+      "bytes": 17898,
+      "sha256": "2273265ece4bdbf7f926fd2c92e8b6344028f1dbb0a8b08395c0cb061c79fe3a"
     },
     {
       "path": "resources/morning-cat.webp",
-      "bytes": 120162,
-      "sha256": "cfef4a901f2b5ed4ab797b7bf8267cdcea3c8411f380bc848872f45ae61a4e56"
+      "bytes": 33108,
+      "sha256": "d33fe9f20771d4e7138957cd3d9312280ab07a462a8594071805b76a6225fcda"
     },
     {
       "path": "resources/morning-coin.webp",
-      "bytes": 83558,
-      "sha256": "5f63ee0571fb24100f0c867648910f31a9aad68c62fbe892186d5b20c82f2be6"
+      "bytes": 9060,
+      "sha256": "95a745139c17f7d1906c54d8ad51a84dd3366e0745b67583d98568b4929c1fa1"
     },
     {
       "path": "resources/morning-drink.webp",
@@ -170,33 +105,28 @@
     },
     {
       "path": "resources/morning-equipment.webp",
-      "bytes": 79840,
-      "sha256": "7b60e479c0daf3afcad30e3ef90c9f32c74f5736a5902e9b2c522f02ea899ec6"
+      "bytes": 20338,
+      "sha256": "c868a00f83f2fef43e0d42a74b088f9364af6aaa9870256f0459c13c8b7e33f5"
     },
     {
       "path": "resources/morning-fans.webp",
-      "bytes": 74056,
-      "sha256": "c9c92b68a76974bf15b5d3ab0a2498c4254a6b9d58e89964d4daa1edecb4bca1"
+      "bytes": 7420,
+      "sha256": "0f7d8f920018cc2698f58fd424592a198ba4493b5056397746fc65a1266b1358"
     },
     {
       "path": "resources/morning-gold.webp",
-      "bytes": 53136,
-      "sha256": "545f9033d041aa461f72fbbdec51e391b6ec5d97f9232f6bc9687e6f6f33a38b"
+      "bytes": 12318,
+      "sha256": "b96818b774a01f1f546cf63606df0870b942359c827687667b7077450cc2bcbd"
     },
     {
       "path": "resources/morning-growth.webp",
-      "bytes": 65996,
-      "sha256": "a55fe80db3c06f6b282f99b9be114c523c626eff6f5fce26ec7f46cb47b83430"
-    },
-    {
-      "path": "resources/morning-hand.webp",
-      "bytes": 64014,
-      "sha256": "b4b0a2a4be77207f29e1f1a54564944a05f1a35ead9f41b0c46f59756b7da2f4"
+      "bytes": 19368,
+      "sha256": "e77cb5d1e6c21dccd29983822c33c5ee8042f45b9bbd0ce2066978c77c5a8eec"
     },
     {
       "path": "resources/morning-hero.webp",
-      "bytes": 475618,
-      "sha256": "bcd4fcd5f4068ca7226b3f6dab95d54c8a6d194ee7a619e30cc2987336f0461a"
+      "bytes": 125548,
+      "sha256": "558cdb914df63ddedcf90870f4385d1c4d96f4d247f87962e404bb4cb9f61a6a"
     },
     {
       "path": "resources/morning-nav.webp",
@@ -205,13 +135,13 @@
     },
     {
       "path": "resources/morning-note.webp",
-      "bytes": 40648,
-      "sha256": "0523e0ea3c22fe66d39a5bdd3ebc0a96b6b661fd01de3cc38c43c49e445dd9a2"
+      "bytes": 10986,
+      "sha256": "e63182b79917a39b080e7f27b966db9dabf3d8b65623c11a6133947e7e4c38e5"
     },
     {
       "path": "resources/morning-phone.webp",
-      "bytes": 46442,
-      "sha256": "76ec3c94cf46b573af58c1dac04793e127b3112ff5ab161d57f7f4626e31ea88"
+      "bytes": 10360,
+      "sha256": "b786cd86b9c747d4377412ad79f61243792c75136e0eb8e52525fa55a8d4b9be"
     },
     {
       "path": "resources/morning-pill.webp",
@@ -220,8 +150,8 @@
     },
     {
       "path": "resources/morning-room.webp",
-      "bytes": 273436,
-      "sha256": "4f15ed1324e77fbda2fa15d320e220a4467f22db190ea41a4f21e3593a44e862"
+      "bytes": 165262,
+      "sha256": "e5fdcd514456bcf2dbd61ce0f480e7356accb38f925c23fdfd7b6d61af41d6f3"
     },
     {
       "path": "resources/morning-room1.webp",
@@ -235,13 +165,13 @@
     },
     {
       "path": "resources/morning-settings.webp",
-      "bytes": 68366,
-      "sha256": "067a084ad13427c61004dd37c1c935e74450711c054b02d4122009d14fc53ef2"
+      "bytes": 7970,
+      "sha256": "d2e54d8d25118fef4e8669c16e532e0a6d5ececf14ec3225aff6b9faa76c4e98"
     },
     {
       "path": "resources/morning-stars.webp",
-      "bytes": 85672,
-      "sha256": "b047342b2adf4b8dbcce8faede776aea9ce588d4aa2cdf0aa75a54fb2fe546f8"
+      "bytes": 28026,
+      "sha256": "23fdffdca7a24ad46ac6b2a9891f3e2043fc086af6365d607abc479413826ad9"
     },
     {
       "path": "resources/morning-tripod.webp",
@@ -250,18 +180,13 @@
     },
     {
       "path": "resources/morning-works.webp",
-      "bytes": 70276,
-      "sha256": "7f52c9af7e7aa6e9e7f7e6ccd5c6c4cfde8981680cec7d374bcbc765513d4bde"
+      "bytes": 19502,
+      "sha256": "2724770d57c40d8638ee2d89f2872fe87382492e962a38c0c449cf8ce51eba77"
     },
     {
       "path": "resources/peach-album.webp",
       "bytes": 89388,
       "sha256": "467a01897f618af4d89241f484312b634e79ddb130a60408e68692555fe9b103"
-    },
-    {
-      "path": "resources/peach-back.webp",
-      "bytes": 28154,
-      "sha256": "bfb0a660d4770c40631a21ff55bf55ac0849cbb8f081e72df1e3cae8fda02e04"
     },
     {
       "path": "resources/peach-basic.webp",
@@ -274,24 +199,9 @@
       "sha256": "99670e702099300db452ea21cf63f4050e78a431c84e1f9b597eb31b7a3b5773"
     },
     {
-      "path": "resources/peach-card0.webp",
-      "bytes": 73592,
-      "sha256": "a6a178f28e1ddb917aa1602f45919f4611eacb61da2e78495af2073435222fd6"
-    },
-    {
-      "path": "resources/peach-card1.webp",
-      "bytes": 74142,
-      "sha256": "80d66b38af716f7d33a8a4fac05d548a32f3656d6eef7d481e9bc21514334d5f"
-    },
-    {
-      "path": "resources/peach-card2.webp",
-      "bytes": 61262,
-      "sha256": "5c78691919c0ca6a8ce97ce897bc897bf00a3b1d581f48838e221db6f88ff93a"
-    },
-    {
       "path": "resources/peach-cat.webp",
-      "bytes": 2151950,
-      "sha256": "b6a57941a6d90c59d5f7265d8c5e887d7d8f045c1c0618fa7e9b158f538d812e"
+      "bytes": 840104,
+      "sha256": "a7bdd55dfbeb2c5dec342b585ecf02c25d409b09d050b55ae09ba22030e5d3f4"
     },
     {
       "path": "resources/peach-check.webp",
@@ -315,8 +225,8 @@
     },
     {
       "path": "resources/peach-dance.webp",
-      "bytes": 2096554,
-      "sha256": "738cf2f7f519080a9e417de8614368bda8e0c4874f6c1731cd6b90628dc610e3"
+      "bytes": 820454,
+      "sha256": "06037e24e8984f819442c8d1fe834d357b422881f206e76986a2c0c92d478aad"
     },
     {
       "path": "resources/peach-editing.webp",
@@ -362,6 +272,11 @@
       "path": "resources/peach-flag.webp",
       "bytes": 32568,
       "sha256": "a5866de009707fd27adcec4c04419a1cc89dacdad88b5df94f29ca5bfc9f4604"
+    },
+    {
+      "path": "resources/peach-gear-actions.webp",
+      "bytes": 40500,
+      "sha256": "f7fe3747718d015370bcebd5de3fd61a20bdd4cd0810ff71672aa812a645972d"
     },
     {
       "path": "resources/peach-gear.webp",
@@ -415,8 +330,8 @@
     },
     {
       "path": "resources/peach-load.webp",
-      "bytes": 226176,
-      "sha256": "caa434c19734b1348b50e5dd19bb177959130ee2d6f97ba03194b93e7fafd823"
+      "bytes": 155096,
+      "sha256": "24ea4c659fd4491db063f4e125462297a9166b6d096585c72a8fd461ab121a9e"
     },
     {
       "path": "resources/peach-luck.webp",
@@ -434,11 +349,6 @@
       "sha256": "1e54ef9c605c2600aeaafdc3a8b9e0c866ffaf4ea9b9f314d88495c8b7f975a1"
     },
     {
-      "path": "resources/peach-paper.webp",
-      "bytes": 25014,
-      "sha256": "5cfe3ba970a951dc3fa9a2c8973a08d098001ddfae65823985e6654c7f67d00b"
-    },
-    {
       "path": "resources/peach-persistence.webp",
       "bytes": 29058,
       "sha256": "5daee6317b47cf4d4965f9844f4a0aeade60c5432ba065dda261285466b9995f"
@@ -450,8 +360,8 @@
     },
     {
       "path": "resources/peach-pose.webp",
-      "bytes": 819356,
-      "sha256": "dbc344fb349db0dc6a7a1a40b812087e7609b0046d4684d1c0cbd7c779759b2c"
+      "bytes": 326094,
+      "sha256": "c446ce020df6db70a5f4783cbf1d65acf79ec69cb680b8a5ec615ea295020e19"
     },
     {
       "path": "resources/peach-push.webp",
@@ -460,13 +370,13 @@
     },
     {
       "path": "resources/peach-rest.webp",
-      "bytes": 136664,
-      "sha256": "38960bc346ad2aef9945a11bb4f88e265f0c567898848cfcb0f9effb234ef7d9"
+      "bytes": 114070,
+      "sha256": "a66f4863e74a9f0f0b6a2bb105f2c0ffd7dfbd970f7477440035eab418bbd907"
     },
     {
       "path": "resources/peach-rooms.webp",
-      "bytes": 560638,
-      "sha256": "4456bcd33f7742889d35ed01463b9b72fcd7d85d1568c63f5d4d5ea7b8839aaf"
+      "bytes": 271760,
+      "sha256": "fd6c0539521eadbefd1910555bc59a82889a673ea8940cfa61e123daacb12109"
     },
     {
       "path": "resources/peach-sense.webp",
@@ -559,79 +469,9 @@
       "sha256": "b2aa2a4949836d980dd56284bfc37e55c15caa2220175fe32e099560dd9c14dd"
     },
     {
-      "path": "resources/ref-avatar-ink-v175.webp",
-      "bytes": 54062,
-      "sha256": "074f8c08d67f5fbbefa5e077fa2e4ec20643f09d011f41737b98352425c4df47"
-    },
-    {
-      "path": "resources/ref-back-v175.webp",
-      "bytes": 19442,
-      "sha256": "442031baf7e85fbe6248a68e328498c1b64c4b095b47f0352ad7d83d4ee38cc7"
-    },
-    {
-      "path": "resources/ref-brush-underline-v176.webp",
-      "bytes": 19246,
-      "sha256": "a845a30ae3e074de62cac89022164deb17244324e5b98afb9641847bd283ec3f"
-    },
-    {
-      "path": "resources/ref-burst-v173.webp",
-      "bytes": 484928,
-      "sha256": "9ca4f9bb6bc3de94e500a59f09665caf345202845cc3cbfd4c3d644f99365cff"
-    },
-    {
-      "path": "resources/ref-button-rays-v176.webp",
-      "bytes": 20764,
-      "sha256": "7f736a4afb83d5bfcad231591eb30d5d241c57053c3b7a04c9dc0ed733d7b07f"
-    },
-    {
-      "path": "resources/ref-button-v173.webp",
-      "bytes": 225834,
-      "sha256": "54f3aa75b9085bf45ec01ad6ebcd1b4aca68e73dd71fda48ef7b66098d99ec29"
-    },
-    {
-      "path": "resources/ref-close-v173.webp",
-      "bytes": 24012,
-      "sha256": "85defb302c6dad21310e81726a642f51ee4268fd3b075f91faa0dd54903a35fc"
-    },
-    {
-      "path": "resources/ref-coin-v174.webp",
-      "bytes": 23926,
-      "sha256": "ee519ba1ff27e191726b2e6e475cdccc98d75d371e18defdc02d7ac0fcfe42b6"
-    },
-    {
-      "path": "resources/ref-digits-push-v175.webp",
-      "bytes": 250778,
-      "sha256": "b2a8b13f2738fe7447b3293b6389352a8e875d130511045ce1ede12ea8580ffa"
-    },
-    {
-      "path": "resources/ref-digits-viral-v175.webp",
-      "bytes": 245442,
-      "sha256": "75564224038833531e7767aa5bf4f5feab21e5de6980fb50687a7e77e08c4f65"
-    },
-    {
       "path": "resources/ref-fans-v173.webp",
       "bytes": 22144,
       "sha256": "9215e78224c6c10e550a0de5d4f762dd4616e5d25af14f0863f9eb5946a2fd9d"
-    },
-    {
-      "path": "resources/ref-hand-v173.webp",
-      "bytes": 27770,
-      "sha256": "b779be0e671baaf29a1663639041aa65ccf04dbc77510aedf7f4e52cb01e123a"
-    },
-    {
-      "path": "resources/ref-heading-paper-v175.webp",
-      "bytes": 153602,
-      "sha256": "4bbec5b721af4bccbbcc9204a397ae64c6c3ce397a94f0022a05cff1f10e09b0"
-    },
-    {
-      "path": "resources/ref-headline-push-v173.webp",
-      "bytes": 379362,
-      "sha256": "e1f8402d558eb311c8c217f6c437b725c05902b9e270f3d024e3ec947370e634"
-    },
-    {
-      "path": "resources/ref-headline-viral-v173.webp",
-      "bytes": 350328,
-      "sha256": "e4820808eaaa528512d8f57dacef558ff0dd1b5727ebb8347dc2fb4b8b3dcf1a"
     },
     {
       "path": "resources/ref-heart-v173.webp",
@@ -639,129 +479,19 @@
       "sha256": "326f27a00a71a178380515fd2a8d21fb8489baf59bcd8bb9d30c1648044d6a7c"
     },
     {
-      "path": "resources/ref-hero-push-v173.webp",
-      "bytes": 547064,
-      "sha256": "e054160287916f615b426d73e83b2fd1d849f4939bcfc30f6166e1cafd7af8b7"
-    },
-    {
-      "path": "resources/ref-hero-viral-v173.webp",
-      "bytes": 564964,
-      "sha256": "685a09f8ae548917fd24270a515f271adb01f64388ce063b37b226350ccb9359"
-    },
-    {
-      "path": "resources/ref-milestone-burst-v178.webp",
-      "bytes": 585470,
-      "sha256": "4a5577d36502f8b82f9cd64be76a72493a98311d75d76640731f03ba992296c5"
-    },
-    {
-      "path": "resources/ref-milestone-hero-v178.webp",
-      "bytes": 803044,
-      "sha256": "4e22d85a6417887d4b8d4b15910334eb38a67c90f96e0cfff7741fde5dff7b7d"
-    },
-    {
-      "path": "resources/ref-milestone-paper-v178.webp",
-      "bytes": 1120260,
-      "sha256": "1cfdb570176526ea4c95066c9f0979d45a2a4d9188819cb84bd297706a85372f"
-    },
-    {
-      "path": "resources/ref-paper-viral-v176.webp",
-      "bytes": 598020,
-      "sha256": "e79bfec87ff4ae22877a92e9415c366942904d0171b772578c35cdb3f110612f"
-    },
-    {
-      "path": "resources/ref-photo-frame-v175.webp",
-      "bytes": 135286,
-      "sha256": "9959e7fff8db27688d8c160c665e21022ea45e5f1d6d746a736bdff71d7ba4e3"
-    },
-    {
-      "path": "resources/ref-pin-v175.webp",
-      "bytes": 10164,
-      "sha256": "05be89dff62f131622a06a8e2d438975270d8fabb08004e68a02f3f4f0d8e9ed"
-    },
-    {
-      "path": "resources/ref-resource-matte-v175.webp",
-      "bytes": 27716,
-      "sha256": "f73ea63fe6744ccb56174bd37cbae0b73b3c2389d734e8388516541ab374e197"
-    },
-    {
-      "path": "resources/ref-state-push-v176.webp",
-      "bytes": 47656,
-      "sha256": "b51d3a03e42a840ac41f29c5f2f9e15d82cbd2e4dff198b681d3d257f62a56bb"
-    },
-    {
-      "path": "resources/ref-state-steady-v176.webp",
-      "bytes": 41524,
-      "sha256": "d6fc6248fb91dca7db97e843130f52799f97db6eebdeaebf1f3b689525d6ef8b"
-    },
-    {
-      "path": "resources/ref-state-stopped-v176.webp",
-      "bytes": 43722,
-      "sha256": "de352513b0b160b4b804496e0dd605d1ea2f606542501e57a471c5c87f95b9b9"
-    },
-    {
-      "path": "resources/ref-state-sunk-v176.webp",
-      "bytes": 43284,
-      "sha256": "d96dfebcb927af4ca2a67fc4b4e0203148e92a871c72f9e9921ce32118291db5"
-    },
-    {
-      "path": "resources/ref-state-viral-v176.webp",
-      "bytes": 44338,
-      "sha256": "3b5a283edecae252f552a92e6d13ebd70b22bdda1979f3218f10f1d43878203d"
-    },
-    {
-      "path": "resources/ref-stats-paper-v175.webp",
-      "bytes": 93536,
-      "sha256": "a07306ae17d9772ade1e4df91c7174c17fee7b23580e10b29c0f66caed79b58b"
-    },
-    {
-      "path": "resources/ref-task-brush-v178.webp",
-      "bytes": 181640,
-      "sha256": "adb9ddaa6a0aa354c332494ddc60651970725a87efd1141e596a1fc3196ebd10"
-    },
-    {
-      "path": "resources/ref-task-hero-v178.webp",
-      "bytes": 579120,
-      "sha256": "e5e1c7f8ef65d4fea816d2929e0b20a180a8427566a5e7365b7d1bd8025d3552"
-    },
-    {
-      "path": "resources/ref-task-icons-v178.webp",
-      "bytes": 91116,
-      "sha256": "e7512f69514466986d471331063c8fc02d6d0cea53f5db6d3748345efe1995a3"
-    },
-    {
-      "path": "resources/ref-task-notebook-v178.webp",
-      "bytes": 1206208,
-      "sha256": "e275960cb1cc8c39fec0774ad5e9749468fe0853c4c0301c2171b370e99ad220"
-    },
-    {
-      "path": "resources/ref-task-paper-v178.webp",
-      "bytes": 807400,
-      "sha256": "a22facb162052c0b09db1e33f4e908f532d53056f4a42c0ae1a8836e18d0dea3"
-    },
-    {
-      "path": "resources/ref-task-screen-hero-v178.webp",
-      "bytes": 1061798,
-      "sha256": "91c25915c4bb6a79f89b10c7adb6c5ff768b33449276cf2000e85409a5389491"
-    },
-    {
-      "path": "resources/room-interior-lamp-v103.webp",
-      "bytes": 231086,
-      "sha256": "4aa765ed7d734dfa40e18969be04968d31b6669c4c8eefd0f035bcd66e90f16e"
-    },
-    {
       "path": "resources/studio-book.webp",
-      "bytes": 187964,
-      "sha256": "ab6d7803413766093432f7cef4d4fb82cb25210dd2130acc25ee9567df540abd"
+      "bytes": 145386,
+      "sha256": "28a25326cff13d5cc4a87d289a61ae883e3b8de7e239c194a0b422534f3cfa28"
     },
     {
       "path": "resources/studio-controls.webp",
-      "bytes": 899140,
-      "sha256": "5ec84d1b1eb7e6ef4ca91ad9de209efbcd2950002cc8ca7259f7310ae5a71343"
+      "bytes": 517952,
+      "sha256": "50bbfaf5dcc93768e9b5f790c690a225791c9dd5fc66c562ab809f381df38d07"
     },
     {
       "path": "resources/studio-feed.webp",
-      "bytes": 622054,
-      "sha256": "b3da009e0beb5a83178ecb51a3bad987eb83254a6354155b3d42aea6071a5040"
+      "bytes": 387606,
+      "sha256": "9d140814b4a63c8ac59e91aaa2d2c9a8ef7b8446188f3132a8f9728d3361bab8"
     },
     {
       "path": "resources/studio-icons.webp",
@@ -770,13 +500,13 @@
     },
     {
       "path": "resources/studio-pages.webp",
-      "bytes": 357834,
-      "sha256": "e2bd4004f1968dfa14243e5180d7507854abf9915e7bfa43ff60847b38eb11df"
+      "bytes": 224634,
+      "sha256": "6dde1984595186b31f26329812db8b49d1aeca1287b1021199b6031220a74a1d"
     },
     {
       "path": "resources/studio-paper.webp",
-      "bytes": 261460,
-      "sha256": "8a1e0d61619c674bd447fc4ba4cfec01c84023fcdcffff73a6e83535ab637d76"
+      "bytes": 119374,
+      "sha256": "1fc5a74b74899239e0758f391e67e88a3421ed04271e78b855663f9ab747bd06"
     },
     {
       "path": "resources/studio-round.ttf",
@@ -785,18 +515,13 @@
     },
     {
       "path": "resources/studio-scenes.webp",
-      "bytes": 359566,
-      "sha256": "8bd3d4dc5ab06bf0d205d657a09feb7c5e91f53d6148500f6a25c8ca47069e46"
+      "bytes": 220344,
+      "sha256": "cd26edfcac6816a0c83906952d6bcc100c66a2c1a68f4cc7b9166099d85abeca"
     },
     {
       "path": "resources/studio-stationery.webp",
-      "bytes": 399900,
-      "sha256": "7af51c0aba392bf05fe8b79c2be0cb3eb9d6dfd6b792d421cb4343b9cfa16866"
-    },
-    {
-      "path": "resources/topic-stage-v161.webp",
-      "bytes": 3876,
-      "sha256": "ba39b74e1740e02bacad52b1052bbb6eea51a4762abaf16a80f1b8cfb88d09e2"
+      "bytes": 279314,
+      "sha256": "5e1bb35b8693b204187902decfa1ab64884f7f7b08c2671767edfdfd70475115"
     },
     {
       "path": "resources/ui-shadow-v161.png",
@@ -804,6 +529,31 @@
       "sha256": "6cedb5c423008867ab4bc10de71663b7c5d659faae217657d332ed4032e1bf1e"
     }
   ],
+  "browserSmokeViewport": [
+    {
+      "width": 390,
+      "height": 844
+    },
+    {
+      "width": 375,
+      "height": 667
+    }
+  ],
+  "browserSmokeAt": "2027-01-01T07:11:24.051Z",
+  "smoke": {
+    "framePixels": true,
+    "characterPixels": true,
+    "realEngineInput": true,
+    "filmingReload": true,
+    "oneTapOneFrame": true,
+    "downPull": true,
+    "rewardOnce": true,
+    "tasks": true,
+    "growth": true,
+    "equipment": true,
+    "legacySave": true,
+    "touchScroll": true
+  },
   "platformSmoke": {
     "lazyStartup": true,
     "failedLoadRetry": true,
@@ -829,88 +579,7 @@
     ],
     "sdkDeviceValidated": false
   },
-  "platformSmokeAt": "2026-12-31T11:03:56.418Z",
-  "navigationPerformancePassed": true,
-  "navigationPerformance": {
-    "budgetMs": 50,
-    "frames": 120,
-    "navigationCycles": 36,
-    "profiles": [
-      {
-        "profile": "390x844",
-        "checkpoints": [
-          {
-            "cycles": 0,
-            "p95": 16.799999999999727,
-            "idleDraws": 0,
-            "resources": 50
-          },
-          {
-            "cycles": 18,
-            "p95": 16.799999999999272,
-            "idleDraws": 0,
-            "resources": 122
-          },
-          {
-            "cycles": 36,
-            "p95": 16.700000000000728,
-            "idleDraws": 0,
-            "resources": 122
-          }
-        ]
-      },
-      {
-        "profile": "375x667-dpr2",
-        "checkpoints": [
-          {
-            "cycles": 0,
-            "p95": 16.800000000000182,
-            "idleDraws": 0,
-            "resources": 50
-          },
-          {
-            "cycles": 18,
-            "p95": 16.799999999999272,
-            "idleDraws": 1,
-            "resources": 124
-          },
-          {
-            "cycles": 36,
-            "p95": 16.80000000000291,
-            "idleDraws": 0,
-            "resources": 124
-          }
-        ]
-      },
-      {
-        "profile": "desktop",
-        "checkpoints": [
-          {
-            "cycles": 0,
-            "p95": 16.800000000000182,
-            "idleDraws": 0,
-            "resources": 50
-          },
-          {
-            "cycles": 18,
-            "p95": 16.799999999999272,
-            "idleDraws": 0,
-            "resources": 122
-          },
-          {
-            "cycles": 36,
-            "p95": 16.80000000000291,
-            "idleDraws": 2,
-            "resources": 122
-          }
-        ]
-      }
-    ],
-    "roomOnDemand": true,
-    "sidePagesWake": true,
-    "timerDrivenRedraw": true,
-    "originalDPR": true
-  },
+  "platformSmokeAt": "2027-01-01T07:12:37.039Z",
   "visualSmoke": {
     "profiles": [
       "390x844",
@@ -927,29 +596,85 @@
     "retainedFeed": true,
     "transientCleanup": true
   },
-  "browserSmokeViewport": [
-    {
-      "width": 390,
-      "height": 844
-    },
-    {
-      "width": 375,
-      "height": 667
-    }
-  ],
-  "browserSmokeAt": "2026-12-31T11:10:58.189Z",
-  "smoke": {
-    "framePixels": true,
-    "characterPixels": true,
-    "realEngineInput": true,
-    "filmingReload": true,
-    "oneTapOneFrame": true,
-    "downPull": true,
-    "rewardOnce": true,
-    "tasks": true,
-    "growth": true,
-    "equipment": true,
-    "legacySave": true,
-    "touchScroll": true
+  "navigationPerformancePassed": true,
+  "navigationPerformance": {
+    "budgetMs": 50,
+    "frames": 120,
+    "navigationCycles": 36,
+    "profiles": [
+      {
+        "profile": "390x844",
+        "checkpoints": [
+          {
+            "cycles": 0,
+            "p95": 16.800000000000182,
+            "idleDraws": 1,
+            "resources": 44
+          },
+          {
+            "cycles": 18,
+            "p95": 16.700000000000728,
+            "idleDraws": 0,
+            "resources": 118
+          },
+          {
+            "cycles": 36,
+            "p95": 16.80000000000291,
+            "idleDraws": 2,
+            "resources": 118
+          }
+        ]
+      },
+      {
+        "profile": "375x667-dpr2",
+        "checkpoints": [
+          {
+            "cycles": 0,
+            "p95": 33.29999999999927,
+            "idleDraws": 1,
+            "resources": 44
+          },
+          {
+            "cycles": 18,
+            "p95": 16.700000000004366,
+            "idleDraws": 0,
+            "resources": 118
+          },
+          {
+            "cycles": 36,
+            "p95": 16.80000000000291,
+            "idleDraws": 2,
+            "resources": 118
+          }
+        ]
+      },
+      {
+        "profile": "desktop",
+        "checkpoints": [
+          {
+            "cycles": 0,
+            "p95": 16.700000000000728,
+            "idleDraws": 1,
+            "resources": 44
+          },
+          {
+            "cycles": 18,
+            "p95": 16.700000000000728,
+            "idleDraws": 0,
+            "resources": 118
+          },
+          {
+            "cycles": 36,
+            "p95": 16.700000000004366,
+            "idleDraws": 0,
+            "resources": 118
+          }
+        ]
+      }
+    ],
+    "roomOnDemand": true,
+    "sidePagesWake": true,
+    "timerDrivenRedraw": true,
+    "originalDPR": true
   }
 }
