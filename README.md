@@ -2,6 +2,6 @@
 
 [打开游戏](https://baimagod.github.io/dingliubozhumoniqi-preview/)
 
-LayaAir 3.4.0 · d58f57eddc60cd65a77fe8ce7f038c40086edc96
+LayaAir 3.4.0 · 4be469a09e8bf2ec88b9539f969c1fa6ff85bb58
 
-设备操作按钮、移动端资源优化及首次触摸修复。104 个文件校验通过。短屏默认环境性能曾超标，禁用浏览器 GPU 合成后通过复测。真机待验。
+成长手账按进度显示一个目标，支持直接购买、房间升级和创作引导。补齐两张拍摄动作图。

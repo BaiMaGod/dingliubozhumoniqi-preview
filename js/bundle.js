@@ -517,9 +517,9 @@
   var OFFSET = 8 * 36e5;
   var dailyDay = (now) => Math.floor((now + OFFSET) / DAY);
   var DAILY_TASKS = [
-    { key: "work", title: "今日首条创作", description: "今天完成并领取1条作品结算。", target: 1, coins: 20, points: 0 },
-    { key: "topics", title: "换个题材试试", description: "今天完成并结算2种不同题材的作品。", target: 2, coins: 0, points: 1 },
-    { key: "cuts", title: "点亮三段高光", description: "今天有效加入3段高光剪辑；同一作品的同一片段只计一次。", target: 3, coins: 20, points: 0 }
+    { key: "work", title: "今天结算1条作品", description: "首条教学作品不计入。从下一条起，今天结算1条作品。", target: 1, coins: 20, points: 0 },
+    { key: "topics", title: "今天结算2种题材的作品", description: "今天选择两种不同的题材，各结算1条作品。", target: 2, coins: 0, points: 1 },
+    { key: "cuts", title: "今天剪辑时加入3个片段", description: "剪辑时点开头、高光或结尾，累计加入3个片段。单纯点击加速不计入。", target: 3, coins: 20, points: 0 }
   ];
   var progress2 = (d, key) => key === "work" ? d.works : key === "topics" ? d.topics.length : d.cuts;
   function ensureDaily(s, now = Date.now()) {
@@ -569,94 +569,6 @@
     return { date: new Date(d.day * DAY).toISOString().slice(0, 10), next: (d.day + 1) * DAY - OFFSET, pending: { ...d.pending }, unlocked: s.works.length > 0 };
   }
 
-  // src/rules/tasks.ts
-  var MILESTONES = [
-    [100, "100", "萌新博主", 50, 1],
-    [1e3, "1,000", "小透明UP", 100, 2],
-    [1e4, "1万", "潜力新人", 200, 3],
-    [1e5, "10万", "人气博主", 400, 4],
-    [1e6, "100万", "百万大V", 800, 5],
-    [1e7, "1,000万", "顶流博主", 1600, 6],
-    [1e8, "1亿", "超级巨星", 3200, 8],
-    [5e8, "5亿", "全球传奇", 5e3, 10],
-    [1e9, "10亿", "世界级顶流", 1e4, 12]
-  ];
-  function migrateTasks(s) {
-    const valid = /* @__PURE__ */ new Set(["first", "upgrade", "lamp", "topic", "score", "works", "support_100", "support_1000", "use_tripod", "use_room1", "use_mic", "use_computer", "use_room2", "use_camera", ...MILESTONES.map((m) => "fan_" + m[0])]);
-    if (!s.tasks || s.tasks.version !== 1) {
-      const spent = Math.max(0, s.works.length * 2 - s.points);
-      s.tasks = { version: 1, claimed: [], manualUpgrades: spent };
-    }
-    s.tasks.claimed = [...new Set((Array.isArray(s.tasks.claimed) ? s.tasks.claimed : []).filter((id) => valid.has(id)))];
-    s.tasks.manualUpgrades = Number.isFinite(s.tasks.manualUpgrades) ? Math.max(0, s.tasks.manualUpgrades) : 0;
-    if (s.works.length && !s.tasks.claimed.includes("first")) s.tasks.claimed.push("first");
-    return s.tasks;
-  }
-  function taskList(s, now = Date.now()) {
-    const claimed = new Set(s.tasks.claimed), works = s.works;
-    const make = (id, title, description, current, target, coins, points, action2, group = "growth", extra = {}) => ({
-      id,
-      title,
-      description,
-      current,
-      target,
-      coins,
-      points,
-      action: action2,
-      group,
-      ...extra,
-      status: claimed.has(id) ? "claimed" : current >= target ? "ready" : "progress",
-      complete: current >= target
-    });
-    const growth = [
-      make("first", "完成首条创作", "拍摄、剪辑、发布，推流结束后领取作品结算。", works.length, 1, 120, 0, "phone", "growth", { workReward: true }),
-      make("upgrade", "提升一项能力", "前往成长，手动升级任意属性一次。", s.tasks.manualUpgrades, 1, 0, 1, "growth"),
-      make("lamp", "点亮创作角落", "购买第一盏补光灯，提升未来作品质量。", s.lamp ? 1 : 0, 1, 30, 0, "equipment"),
-      make("topic", "尝试新题材", "完成两种不同题材的作品并领取结算。", new Set(works.map((w) => w.topicId).filter(Boolean)).size, 2, 0, 2, "phone"),
-      make("score", "找到拍摄节奏", "任意已结算作品的拍摄评分达到80分。", works.reduce((best, w) => Math.max(best, Number(w.shot) || 0), 0), 80, 30, 0, "phone"),
-      make("works", "坚持更新", "累计完成并结算3条作品。", works.length, 3, 0, 2, "phone")
-    ];
-    const usedGear = (id) => works.some((w) => w.inputs?.gear?.[id]) ? 1 : 0;
-    const usedRoom = (tier) => works.some((w) => w.inputs?.roomTier >= tier) ? 1 : 0;
-    const lessons = [
-      [100, "support_100", "百粉创作补助", "达到100粉丝，领取布置创作间的启动资金。", s.fans, 100, 200, 0, "equipment"],
-      [100, "use_tripod", "稳稳拍出下一条", "购买三脚架，用它完成并结算1条作品。", usedGear("tripod"), 1, 30, 0, "equipment"],
-      [100, "use_room1", "在新房间开拍", "升级温馨创作间，在新环境完成并结算1条作品。", usedRoom(1), 1, 0, 2, "equipment"],
-      [1e3, "support_1000", "千粉设备补助", "达到1000粉丝，领取专业创作设备补助。", s.fans, 1e3, 500, 0, "equipment"],
-      [1e3, "use_mic", "让声音更清晰", "购买麦克风，用它完成并结算1条作品。", usedGear("mic"), 1, 40, 0, "equipment"],
-      [1e3, "use_computer", "剪辑效率升级", "购买剪辑笔记本，用它完成并结算1条作品。", usedGear("computer"), 1, 0, 2, "equipment"],
-      [1e3, "use_room2", "我的专业工作室", "升级专业工作室，在新环境完成并结算1条作品。", usedRoom(2), 1, 0, 3, "equipment"],
-      [1e4, "use_camera", "用高清记录成长", "购买高清相机，用它完成并结算1条作品。", usedGear("camera"), 1, 0, 3, "equipment"]
-    ];
-    for (const [gate, ...args] of lessons) if (s.fans >= gate || claimed.has(args[0])) growth.push(make(...args));
-    const milestones = MILESTONES.map(([target, label, rank, coins, points]) => make(
-      "fan_" + target,
-      "冲刺 " + label + " 粉丝",
-      target === 100 ? "解锁三脚架、温馨创作间和200钱币创作补助。" : target === 1e3 ? "解锁麦克风、剪辑笔记本、专业工作室和500钱币设备补助；新作品开放播放收入。" : target === 1e4 ? "解锁高清创作相机。" : target === 1e9 ? "达成世界级顶流，获得顶流纪念徽章。" : "达成称号：" + rank + "。",
-      s.fans,
-      target,
-      coins,
-      points,
-      "phone",
-      "milestones",
-      { rank, badge: target === 1e9 }
-    ));
-    const hundred = milestones[0];
-    growth.push({ ...hundred, title: "收获第一批关注", description: "收获100粉丝，领取首个粉丝里程碑奖励。", group: "growth", linked: true });
-    return { growth, milestones, daily: dailyList(s, now) };
-  }
-  var TASK_DISPLAY_PRIORITY = { progress: 0, ready: 1, locked: 2, claimed: 3 };
-  function sortTasksForDisplay(items) {
-    return [...items].sort((a, b) => (TASK_DISPLAY_PRIORITY[a.status] ?? 4) - (TASK_DISPLAY_PRIORITY[b.status] ?? 4));
-  }
-  function recommendedTask(s, now = Date.now()) {
-    const { growth, milestones, daily } = taskList(s, now), all = [...growth, ...milestones, ...daily];
-    return all.find((t) => t.status === "ready") || growth.find((t) => t.status === "progress") || daily.find((t) => t.status === "progress") || milestones.find((t) => t.status === "progress") || null;
-  }
-  function rankTitle(s) {
-    return [...MILESTONES].reverse().find((m) => s.fans >= m[0])?.[2] || "新人博主";
-  }
-
   // src/rules/studio.ts
   var EQUIPMENT = [
     { id: "lamp", name: "二手补光灯", price: 99, fans: 0, icon: "bulb", benefit: "未来作品质量 +10%", effect: "照亮下一条作品", x: 0.75, y: 0.39 },
@@ -686,6 +598,202 @@
   function studioBenefits(s) {
     const room = ROOMS[s.studio.tier], gear = s.studio.gear;
     return { quality: room.quality + (gear.tripod ? 3 : 0), editFactor: room.editFactor * (gear.computer ? 0.85 : 1), completion: gear.mic ? 4 : 0, viewsFactor: gear.camera ? 1.15 : 1 };
+  }
+
+  // src/rules/tasks.ts
+  var MILESTONES = [
+    [100, "100", "萌新博主", 50, 1],
+    [1e3, "1,000", "小透明UP", 100, 2],
+    [1e4, "1万", "潜力新人", 200, 3],
+    [1e5, "10万", "人气博主", 400, 4],
+    [1e6, "100万", "百万大V", 800, 5],
+    [1e7, "1,000万", "顶流博主", 1600, 6],
+    [1e8, "1亿", "超级巨星", 3200, 8],
+    [5e8, "5亿", "全球传奇", 5e3, 10],
+    [1e9, "10亿", "世界级顶流", 1e4, 12]
+  ];
+  var LESSONS = [
+    { id: "use_tripod", gearId: "tripod", coins: 30 },
+    { id: "use_room1", roomTier: 1, points: 2 },
+    { id: "use_mic", gearId: "mic", coins: 40 },
+    { id: "use_computer", gearId: "computer", points: 2 },
+    { id: "use_room2", roomTier: 2, points: 3 },
+    { id: "use_camera", gearId: "camera", points: 3 }
+  ];
+  var SUBSIDIES = { 100: 200, 1e3: 500 };
+  var CORE = ["first", "upgrade", "lamp", "topic", "works", "use_tripod", "use_room1", "use_mic", "use_computer"];
+  var used = (lesson, inputs) => lesson.roomTier ? inputs?.roomTier >= lesson.roomTier : inputs?.gear?.[lesson.gearId] === true;
+  function migrateTasks(s) {
+    const valid = /* @__PURE__ */ new Set([...CORE, "score", "support_100", "support_1000", ...LESSONS.map((l) => l.id), ...MILESTONES.map((m) => "fan_" + m[0])]);
+    if (!s.tasks || s.tasks.version !== 1) {
+      const spent = Math.max(0, s.works.length * 2 - s.points);
+      s.tasks = { version: 1, claimed: [], manualUpgrades: spent };
+    }
+    const t = s.tasks;
+    t.claimed = [...new Set((Array.isArray(t.claimed) ? t.claimed : []).filter((id) => valid.has(id)))];
+    t.manualUpgrades = Number.isFinite(t.manualUpgrades) ? Math.max(0, t.manualUpgrades) : 0;
+    if (s.works.length && !t.claimed.includes("first")) t.claimed.push("first");
+    const existing = Array.isArray(t.lessons) ? new Set(t.lessons) : null;
+    t.lessons = LESSONS.filter((l) => t.claimed.includes(l.id) || (existing ? existing.has(l.id) : s.works.some((w) => used(l, w.inputs)))).map((l) => l.id);
+    return t;
+  }
+  function make(id, title, description, current, target, coins, points, action2, extra = {}) {
+    return { id, title, description, current, target, coins, points, action: action2, group: "growth", ...extra };
+  }
+  function useTask(s, lesson) {
+    const { id, gearId, roomTier, coins = 0, points = 0 } = lesson;
+    const item = roomTier ? ROOMS[roomTier] : EQUIPMENT.find((e) => e.id === gearId);
+    const owned = roomTier ? s.studio.tier >= roomTier : s.studio.gear[gearId];
+    const at = roomTier && owned ? ROOMS[s.studio.tier] : item;
+    const done = s.tasks.lessons.includes(id);
+    const prefix = (roomTier ? "在" : "用") + at.name;
+    const title = done ? item.name + "创作完成" : owned ? prefix + "拍1条视频并结算" : roomTier ? "把" + ROOMS[s.studio.tier].name + "升级为" + item.name : "购买" + item.name;
+    const description = owned ? (roomTier ? "房间已升级" : "设备已装备") + "，任选题材拍1条。\n推荐结束后点「查看结算」再回房间。" : roomTier ? "点「房间升级」，再点「升级房间」。\n升级后拍1条视频并结算。" : "自动装备，" + item.benefit + "。\n再拍1条视频并结算。";
+    return make(
+      id,
+      title,
+      description,
+      Number(done),
+      1,
+      coins,
+      points,
+      owned ? "phone" : "equipment",
+      {
+        gearId,
+        roomTier,
+        owned,
+        price: item.price,
+        gate: item.fans,
+        subject: item.name,
+        caption: owned ? "去创作" : roomTier ? "房间升级" : "去购买"
+      }
+    );
+  }
+  function guide(s, t, ledger, milestones, daily) {
+    const index = CORE.indexOf(t.id);
+    const label = index >= 0 ? "成长目标  " + (index + 1) + " / " + CORE.length : "长期目标";
+    let caption = t.caption || "去创作", action2 = t.action, instruction = t.description;
+    let step = t.id.startsWith("use_") ? t.owned ? "第2步 · 创作" : "第1步 · " + (t.roomTier ? "升级" : "购买") : "";
+    const ready = [...ledger, ...milestones, ...daily].filter((r) => r.status === "ready");
+    const pending = s.tasks.daily.pending;
+    const unclaimed = (key) => ready.reduce((sum, r) => sum + r[key], pending[key]);
+    const gap = (t.action === "equipment" ? t.price : 0) - s.wallet;
+    if (gap > 0) {
+      const coins = unclaimed("coins");
+      step = "还差 " + gap + " 金币";
+      if (coins) {
+        caption = "领取 " + coins + " 金币";
+        action2 = "collect";
+        instruction = "需要 " + t.price + " 金币，现有 " + s.wallet + " 金币。\n" + (coins >= gap ? "先领取手账奖励，就够购买了。" : "领完手账奖励还差 " + (gap - coins) + " 金币。");
+      } else {
+        const earn = daily.find((d) => d.status === "progress" && d.coins > 0);
+        caption = "去创作";
+        action2 = "phone";
+        instruction = "需要 " + t.price + " 金币，现有 " + s.wallet + " 金币。\n" + (earn ? (earn.key === "cuts" ? "剪辑时再加" + (earn.target - earn.current) + "个片段" : "今天再结算1条视频") + "，可领" + earn.coins + "金币。" : s.fans < 1e3 ? "再涨" + (1e3 - s.fans) + "粉，解锁补助和播放收入。" : "继续创作，靠播放收入攒金币。");
+      }
+    } else if (t.id === "upgrade" && s.points < 1) {
+      const claim = unclaimed("points") > 0;
+      action2 = claim ? "collect" : "phone";
+      caption = claim ? "领取奖励" : "去创作";
+      instruction = claim ? "成长点不足，先领取手账里的成长点。" : "成长点不足，结算一条视频可得2成长点。";
+    }
+    if (s.active) {
+      action2 = "phone";
+      caption = "继续创作";
+    }
+    return { ...t, label, step, instruction, caption, action: action2 };
+  }
+  function taskList(s, now = Date.now()) {
+    const claimed = new Set(s.tasks.claimed), works = s.works;
+    const status = (t) => ({
+      ...t,
+      complete: t.current >= t.target,
+      status: claimed.has(t.id) ? "claimed" : t.current >= t.target ? "ready" : "progress"
+    });
+    const lamp = EQUIPMENT.find((e) => e.id === "lamp");
+    const unique = new Set(works.map((w) => w.topicId).filter(Boolean)).size;
+    const lessons = LESSONS.map((l) => useTask(s, l));
+    const ledger = [
+      make("first", "结算第1条视频", "拍摄、剪辑并发布。\n推荐结束后查看结算，再回房间。", works.length, 1, 120, 0, "phone", { workReward: true }),
+      make("upgrade", "手动升级1次能力", "点「成长」，再点任意能力旁的加号。\n消耗1成长点，自动升级不计。", s.tasks.manualUpgrades, 1, 0, 1, "growth", { caption: "去成长" }),
+      make("lamp", "购买" + lamp.name, "购买后自动装备，马上完成任务。\n下一条视频的作品质量提升10%。", Number(s.lamp), 1, 30, 0, "equipment", { gearId: lamp.id, price: lamp.price, caption: "去购买" }),
+      make("topic", "换个题材拍1条视频", "选一个没拍过的题材。\n发布并结算，累计完成2种题材。", unique, 2, 0, 2, "phone", { caption: "去选题" }),
+      make("works", "累计结算3条视频", "已结算" + works.length + "条，还差" + Math.max(0, 3 - works.length) + "条。\n任选题材，发布后完成结算。", works.length, 3, 0, 2, "phone"),
+      make("score", "可选挑战 · 拍摄达到80分", "连续点击拍摄，任意视频拍摄达到80分并结算。", works.reduce((best, w) => Math.max(best, Number(w.shot) || 0), 0), 80, 30, 0, "phone"),
+      ...lessons.filter((t) => s.fans >= t.gate || t.current || claimed.has(t.id)),
+      ...[100, 1e3].filter((n) => s.fans >= n || claimed.has("support_" + n)).map((n) => make("support_" + n, n === 100 ? "百粉创作补助" : "千粉设备补助", "达到" + n + "粉丝后领取补助。", s.fans, n, SUBSIDIES[n], 0, "phone"))
+    ].map(status);
+    const milestones = MILESTONES.map(([target, label, rank, coins, points]) => status(
+      make(
+        "fan_" + target,
+        "冲刺 " + label + " 粉丝",
+        target === 100 ? "解锁三脚架、房间升级和200金币创作补助。" : target === 1e3 ? "解锁麦克风、剪辑笔记本、专业工作室和500金币设备补助。新作品开放播放收入。" : target === 1e4 ? "解锁高清创作相机。" : target === 1e9 ? "获得世界级顶流纪念徽章。" : "获得称号「" + rank + "」。",
+        s.fans,
+        target,
+        coins,
+        points,
+        "phone",
+        { group: "milestones", rank, badge: target === 1e9 }
+      )
+    ));
+    const daily = dailyList(s, now);
+    const byId = new Map(ledger.map((t) => [t.id, t]));
+    const gate = (n) => {
+      const m = milestones.find((t) => t.target === n);
+      return {
+        ...m,
+        subsidy: claimed.has("support_" + n) ? 0 : SUBSIDIES[n] || 0,
+        group: "growth",
+        label: "粉丝目标",
+        title: "再涨" + (n - s.fans) + "粉丝",
+        step: "目标 " + n + " 粉丝",
+        instruction: "目前有 " + s.fans + " 粉丝，继续创作涨粉。\n" + (n === 100 ? "百粉解锁三脚架和房间升级。" : n === 1e3 ? "千粉解锁麦克风和播放收入。" : "万粉解锁高清创作相机。"),
+        caption: s.active ? "继续创作" : "去创作"
+      };
+    };
+    function next() {
+      for (const id of CORE) {
+        const t = byId.get(id);
+        if (!t) return gate(lessons.find((l) => l.id === id).gate);
+        if (t.status !== "progress") continue;
+        if (id === "upgrade" && Object.values(s.stats).every((value) => value >= 50)) continue;
+        return guide(s, t, ledger, milestones, daily);
+      }
+      const options = ["use_room2", "use_camera"].map((id) => byId.get(id)).filter((t) => t?.status === "progress");
+      const target = options.find((t) => t.owned) || options.find((t) => t.price <= s.wallet) || options[0];
+      if (target) return guide(s, target, ledger, milestones, daily);
+      if (!byId.has("use_camera")) return gate(lessons.find((l) => l.id === "use_camera").gate);
+      return null;
+    }
+    const current = next();
+    return { growth: current ? [current] : [], ledger, milestones, daily };
+  }
+  function recordLesson(s, work, now) {
+    const current = taskList(s, now).growth[0];
+    const lesson = LESSONS.find((l) => l.id === current?.id);
+    if (lesson && used(lesson, work.inputs)) s.tasks.lessons.push(lesson.id);
+  }
+  function milestoneRows({ milestones, ledger }) {
+    return milestones.map((m) => {
+      const grant = ledger.find((t) => t.id === "support_" + m.target && t.status === "ready");
+      if (!grant) return m;
+      const both = m.status === "ready";
+      return {
+        ...m,
+        claimId: "stage_" + m.target,
+        status: "ready",
+        title: both ? m.target + "粉丝奖励与补助" : grant.title,
+        coins: (both ? m.coins : 0) + grant.coins,
+        points: both ? m.points : 0
+      };
+    });
+  }
+  var TASK_DISPLAY_PRIORITY = { progress: 0, ready: 1, locked: 2, claimed: 3 };
+  function sortTasksForDisplay(items) {
+    return [...items].sort((a, b) => (TASK_DISPLAY_PRIORITY[a.status] ?? 4) - (TASK_DISPLAY_PRIORITY[b.status] ?? 4));
+  }
+  function rankTitle(s) {
+    return [...MILESTONES].reverse().find((m) => s.fans >= m[0])?.[2] || "新人博主";
   }
 
   // src/rules/creator-engine.ts
@@ -807,20 +915,18 @@
       return rankTitle(this.s);
     }
     get quest() {
-      this.syncDaily();
-      const bank = this.daily.pending;
-      if (bank.count) return { id: "daily_pending", title: "领取往日每日奖励", status: "ready", current: 1, target: 1, coins: bank.coins, points: bank.points };
-      return recommendedTask(this.s, this.clock());
+      return this.tasks.growth[0] || null;
     }
     get readyTaskCount() {
       const tasks = this.tasks;
-      return new Set([...tasks.growth, ...tasks.milestones, ...tasks.daily].filter((t) => t.status === "ready").map((t) => t.id)).size + this.daily.pending.count;
+      return new Set([...tasks.ledger, ...tasks.milestones, ...tasks.daily].filter((t) => t.status === "ready").map((t) => t.id)).size + this.daily.pending.count;
     }
     claimTasks(id = "all") {
       if (this.s.active) return false;
-      const tasks = this.tasks, all = [...tasks.growth, ...tasks.milestones, ...tasks.daily], pending = this.daily.pending;
+      const tasks = this.tasks, all = [...tasks.ledger, ...tasks.milestones, ...tasks.daily], pending = this.daily.pending;
       const bank = (id === "all" || id === "daily_pending") && pending.count > 0;
-      const ready = [...new Map(all.filter((t) => t.status === "ready" && !t.workReward && (id === "all" || t.id === id)).map((t) => [t.id, t])).values()];
+      const stage = id === "stage_100" || id === "stage_1000" ? id.slice(6) : null;
+      const ready = all.filter((t) => t.status === "ready" && !t.workReward && (id === "all" || t.id === id || stage && (t.id === "fan_" + stage || t.id === "support_" + stage)));
       if (!ready.length && !bank) return false;
       const reward = { coins: bank ? pending.coins : 0, points: bank ? pending.points : 0, count: ready.length + (bank ? pending.count : 0), badge: false };
       if (bank) this.s.tasks.daily.pending = { coins: 0, points: 0, count: 0 };
@@ -1024,6 +1130,8 @@
     claim() {
       const v = this.s.active, reward = this.reward;
       if (!reward || v.claimed) return false;
+      const now = this.clock();
+      recordLesson(this.s, v, now);
       v.claimed = true;
       const oldFans = this.s.fans;
       this.s.fans += reward.fans;
@@ -1036,7 +1144,7 @@
       this.s.stats.editing = Math.min(50, this.s.stats.editing + 1);
       this.s.stats.persistence = Math.min(50, this.s.stats.persistence + 1);
       if (v.shot >= 85) this.s.stats.sense = Math.min(50, this.s.stats.sense + 1);
-      recordDaily(this.s, "work", v.topicId, this.clock());
+      recordDaily(this.s, "work", v.topicId, now);
       this.s.works.push({ ...v, reward, phase: "done" });
       this.s.active = null;
       if (!this.s.tasks.claimed.includes("first")) this.s.tasks.claimed.push("first");
@@ -1377,7 +1485,7 @@
   };
 
   // src/generated/Catalog.ts
-  var CATALOG = { "groups": { "boot": ["ui-shadow-v161.png"], "topic_cat": ["peach-cat.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_pose": ["peach-pose.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_dance": ["peach-dance.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "home_ui": ["morning-drink.webp", "morning-hero.webp", "morning-phone.webp", "morning-settings.webp", "morning-stars.webp", "peach-sleep.webp"], "morning_0": ["morning-room.webp"], "morning_1": ["morning-room1.webp"], "morning_2": ["morning-room2.webp"], "home_tripod": ["morning-tripod.webp"], "home_font": ["creator-sans-v170.ttf", "studio-round.ttf"], "peach_common": ["peach-load.webp", "peach-network.webp", "morning-pill.webp", "morning-gold.webp", "morning-action.webp", "morning-coin.webp", "morning-fans.webp", "studio-icons.webp", "studio-controls.webp", "studio-paper.webp"], "peach_phone": ["peach-ideas.webp", "studio-pages.webp"], "peach_shoot": ["peach-weather.webp", "peach-stage.webp", "peach-shutter.webp", "peach-kitten.webp", "peach-exit.webp"], "photo_miniatures": ["peach-filmstrip.webp", "peach-stepsSmall.webp"], "peach_edit": ["peach-filmstrip.webp", "peach-stageSmall.webp", "peach-stage.webp", "peach-kitten.webp", "peach-editing.webp", "peach-star.webp", "peach-flag.webp", "peach-check.webp", "peach-exit.webp"], "peach_ready": ["peach-check.webp", "peach-stage.webp", "peach-kitten.webp", "peach-plane.webp", "studio-stationery.webp", "peach-exit.webp"], "peach_result": ["peach-stage.webp", "peach-heart.webp", "peach-kitten.webp", "studio-book.webp", "morning-camera.webp", "peach-exit.webp", "morning-growth.webp"], "peach_live": ["peach-sunk.webp", "studio-pages.webp", "peach-steady.webp", "peach-push.webp", "peach-stop.webp", "peach-viral.webp", "peach-heart.webp", "studio-feed.webp", "ref-fans-v173.webp", "ref-heart-v173.webp", "studio-stationery.webp", "peach-exit.webp"], "peach_growth": ["peach-grow.webp", "peach-sense.webp", "peach-luck.webp", "peach-filming.webp", "peach-editing.webp", "peach-trend.webp", "peach-persistence.webp", "peach-level.webp", "peach-emptyPot.webp", "studio-scenes.webp", "morning-growth.webp"], "peach_works": ["peach-album.webp", "peach-heart.webp", "peach-kitten.webp", "peach-empty.webp", "studio-pages.webp", "studio-book.webp", "peach-stage.webp", "morning-camera.webp"], "peach_equipment": ["peach-gear-actions.webp", "peach-gear.webp", "peach-light.webp", "peach-basic.webp", "peach-cozy.webp", "peach-lamp.webp", "peach-mic.webp", "peach-computer.webp", "peach-filming.webp", "morning-phone.webp", "morning-tripod.webp", "studio-pages.webp", "studio-scenes.webp"], "peach_tasks": ["peach-heart.webp", "peach-goals.webp", "peach-daily.webp", "peach-fans.webp", "peach-stamp.webp", "peach-rest.webp", "peach-finished.webp", "peach-sign.webp", "peach-wreath.webp", "peach-bronze.webp", "peach-gold.webp", "peach-silver.webp", "peach-filming.webp", "peach-star.webp", "peach-check.webp", "studio-pages.webp", "studio-book.webp", "morning-growth.webp"], "peach_owned_lamp": ["peach-lamp.webp"], "peach_owned_mic": ["peach-mic.webp"], "peach_owned_computer": ["peach-computer.webp"], "peach_owned_camera": ["peach-filming.webp"], "peach_splash": ["peach-load.webp"], "room_preview": ["peach-rooms.webp"], "home_returning": ["morning-cat.webp", "morning-equipment.webp", "morning-growth.webp", "morning-nav.webp", "morning-note.webp", "morning-works.webp"], "home_resume": ["morning-camera.webp", "peach-exit.webp"] }, "atlases": { "cat": { "file": "peach-cat.webp", "count": 24 }, "pose": { "file": "peach-pose.webp", "count": 12 }, "dance": { "file": "peach-dance.webp", "count": 24 } }, "rooms": ["morning-room.webp", "morning-room1.webp", "morning-room2.webp"] };
+  var CATALOG = { "groups": { "boot": ["ui-shadow-v161.png"], "topic_cat": ["peach-cat.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_pose": ["peach-pose.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "topic_dance": ["peach-dance.webp", "peach-steps.webp", "peach-stepsSmall.webp"], "home_ui": ["morning-drink.webp", "morning-hero.webp", "morning-phone.webp", "morning-settings.webp", "morning-stars.webp", "peach-sleep.webp"], "morning_0": ["morning-room.webp"], "morning_1": ["morning-room1.webp"], "morning_2": ["morning-room2.webp"], "home_tripod": ["morning-tripod.webp"], "home_font": ["creator-sans-v170.ttf", "studio-round.ttf"], "peach_common": ["peach-load.webp", "peach-network.webp", "morning-pill.webp", "morning-gold.webp", "morning-action.webp", "morning-coin.webp", "morning-fans.webp", "studio-icons.webp", "studio-controls.webp", "studio-paper.webp"], "peach_phone": ["peach-ideas.webp", "studio-pages.webp"], "peach_shoot": ["peach-weather.webp", "peach-stage.webp", "peach-shutter.webp", "peach-kitten.webp", "peach-exit.webp"], "photo_miniatures": ["peach-filmstrip.webp", "peach-stepsSmall.webp"], "peach_edit": ["peach-filmstrip.webp", "peach-stageSmall.webp", "peach-stage.webp", "peach-kitten.webp", "peach-editing.webp", "peach-star.webp", "peach-flag.webp", "peach-check.webp", "peach-exit.webp"], "peach_ready": ["peach-check.webp", "peach-stage.webp", "peach-kitten.webp", "peach-plane.webp", "studio-stationery.webp", "peach-exit.webp"], "peach_result": ["peach-stage.webp", "peach-heart.webp", "peach-kitten.webp", "studio-book.webp", "morning-camera.webp", "peach-exit.webp", "morning-growth.webp"], "peach_live": ["peach-sunk.webp", "studio-pages.webp", "peach-steady.webp", "peach-push.webp", "peach-stop.webp", "peach-viral.webp", "peach-heart.webp", "studio-feed.webp", "ref-fans-v173.webp", "ref-heart-v173.webp", "studio-stationery.webp", "peach-exit.webp"], "peach_growth": ["peach-grow.webp", "peach-sense.webp", "peach-luck.webp", "peach-filming.webp", "peach-editing.webp", "peach-trend.webp", "peach-persistence.webp", "peach-level.webp", "peach-emptyPot.webp", "studio-scenes.webp", "morning-growth.webp"], "peach_works": ["peach-album.webp", "peach-heart.webp", "peach-kitten.webp", "peach-empty.webp", "studio-pages.webp", "studio-book.webp", "peach-stage.webp", "morning-camera.webp"], "peach_equipment": ["peach-gear-actions.webp", "peach-gear.webp", "peach-light.webp", "peach-basic.webp", "peach-cozy.webp", "peach-lamp.webp", "peach-mic.webp", "peach-computer.webp", "peach-filming.webp", "morning-phone.webp", "morning-tripod.webp", "studio-pages.webp", "studio-scenes.webp"], "peach_tasks": ["peach-heart.webp", "peach-goals.webp", "peach-daily.webp", "peach-fans.webp", "peach-stamp.webp", "peach-rest.webp", "peach-finished.webp", "peach-sign.webp", "peach-wreath.webp", "peach-bronze.webp", "peach-gold.webp", "peach-silver.webp", "peach-filming.webp", "peach-lamp.webp", "peach-mic.webp", "peach-computer.webp", "morning-equipment.webp", "morning-tripod.webp", "peach-basic.webp", "peach-star.webp", "peach-check.webp", "studio-pages.webp", "studio-book.webp", "morning-growth.webp"], "peach_owned_lamp": ["peach-lamp.webp"], "peach_owned_mic": ["peach-mic.webp"], "peach_owned_computer": ["peach-computer.webp"], "peach_owned_camera": ["peach-filming.webp"], "peach_splash": ["peach-load.webp"], "room_preview": ["peach-rooms.webp"], "home_returning": ["morning-cat.webp", "morning-equipment.webp", "morning-growth.webp", "morning-nav.webp", "morning-note.webp", "morning-works.webp"], "home_resume": ["morning-camera.webp", "peach-exit.webp"] }, "atlases": { "cat": { "file": "peach-cat.webp", "count": 24 }, "pose": { "file": "peach-pose.webp", "count": 12 }, "dance": { "file": "peach-dance.webp", "count": 24 } }, "rooms": ["morning-room.webp", "morning-room1.webp", "morning-room2.webp"] };
 
   // src/Feedback.ts
   var Feedback = class {
@@ -1513,6 +1621,9 @@
       this.toast = new Laya.Sprite();
       this.screen = this.phase();
       this.tab = "growth";
+      this.historyOpen = false;
+      this.advance = null;
+      this.roomGoal = 0;
       this.labels = {};
       this.performer = null;
       this.lastFrame = -1;
@@ -1623,6 +1734,7 @@
         if (this.game.storageFailed) this.hint("进度未能保存，请检查设备存储空间");
         if (this.rewardSummary) this.rewardDialog(this.rewardSummary);
         else if (this.screen === "room" && this.game.s.studio.celebrations.length) this.promotion();
+        else if (this.advance) this.showAdvance();
         if (this.screen === "live" && this.viralSummary) this.viralDialog(this.viralSummary.views, this.viralSummary.likes, this.viralSummary.fans);
       };
     }
@@ -1777,6 +1889,8 @@
     }
     go(screen) {
       if (this.destroyed || this.starting) return;
+      if (screen !== "upgrade") this.roomGoal = 0;
+      if (screen !== "tasks") this.historyOpen = false;
       Laya.timer.clear(this, this.warmNext);
       Laya.timer.clear(this, this.waitingHint);
       if (screen !== "shoot") this.pendingTopic = null;
@@ -2046,7 +2160,7 @@
       } else {
         const card = sheet(board, 25, 222, 340, 341);
         tape(card, 21, 7, -17, "#bace80");
-        fitLabel(card, title, 20, 31, 300, 59, 26);
+        this.taskLabel(card, title, 20, 31, 300, 59, 26);
         centered(card, copy, 22, 95, 296, 18, ink, true, 134);
         if (cancel) action(card, "dialog-secondary", cancel, 15, 247, 122, 62, close, true, "pill", 18);
         action(card, "dialog-primary", action2, cancel ? 145 : 49, 247, cancel ? 177 : 242, 62, proceed);
@@ -2185,17 +2299,18 @@
       if (!game.unlocked) return;
       const quest = game.quest;
       const task = hit("tasks", 2, 66, 242, 84, () => {
-        const lists = game.tasks;
-        this.tab = quest && (quest.id === "daily_pending" || lists.daily.some((t) => t.id === quest.id)) ? "daily" : quest && lists.milestones.some((t) => t.id === quest.id) ? "milestones" : "growth";
-        enter("tasks");
+        if (s.active) {
+          this.go(this.phase());
+          return;
+        }
+        this.openGuide();
       });
       chip(task, "note", 9, 0, 230, 75);
-      const title = quest?.title || "成长手账";
-      const ready = game.readyTaskCount > 0;
-      if (ready) sprite(task, "check", 30, 31, 23, 23, 11);
-      fitLabel(task, title, ready ? 56 : 30, 21, ready ? 106 : 132, 43, 16);
+      const title = s.active ? "继续创作" : quest?.title || "成长目标已完成";
+      this.taskLabel(task, title, 29, 24, 131, 43, 16).name = "home-goal";
       art(task, "gold", 163, 24, 62, 37);
-      centered(task, ready ? "领奖" : "查看", 163, 24, 62, 15, ink2, true, 36).name = ready ? "room-task-ready" : "task-open";
+      centered(task, s.active ? "继续" : "查看", 163, 24, 62, 15, ink2, true, 36).name = "task-open";
+      if (game.readyTaskCount) sprite(task, "check", 211, 14, 23, 23, 11).name = "room-task-ready";
       art(root, "nav", 0, h - 130, 390, 130);
       for (const [i, id, name] of [[0, "growth", "成长"], [1, "equipment", "创作间"], [2, "works", "作品"]]) {
         const tab = hit(id, 5 + i * 130, h - 109, 120, 106, () => enter(id));
@@ -2905,19 +3020,19 @@
         fitLabel(tile, value, 75, 0, 73, 38, 13, "#986038");
       });
       fitLabel(this.root, "剪辑 +1 · 坚持 +1" + (v.shot >= 85 ? " · 网感 +1" : ""), 39, y + 224, 320, 26, 13);
-      action(this.root, "claim", "回房间", 26, this.h - 120, 148, 67, () => {
+      const settle = (again) => {
         if (Date.now() - this.phaseEnteredAt < 450) return;
+        const previous = this.game.quest;
         const reward = this.game.claim();
         if (!reward) return;
+        this.queueAdvance(previous);
+        const announce = !!this.advance || !!this.game.s.studio.celebrations.length;
         this.platform.sound("viral");
-        this.go("room");
-        this.hint("新增 " + reward.fans + " 位粉丝，成长 +" + reward.points + " 点");
-      }, true, "pill");
-      action(this.root, "again", "再拍一条", 177, this.h - 119, 188, 66, () => {
-        if (Date.now() - this.phaseEnteredAt < 450 || !this.game.claim()) return;
-        this.platform.sound("viral");
-        this.go(this.game.s.studio.celebrations.length ? "room" : "phone");
-      });
+        this.go(again && !this.game.s.studio.celebrations.length ? "phone" : "room");
+        if (!again && !announce) this.hint("新增 " + reward.fans + " 位粉丝，成长 +" + reward.points + " 点");
+      };
+      action(this.root, "claim", "回房间", 26, this.h - 120, 148, 67, () => settle(false), true, "pill");
+      action(this.root, "again", "再拍一条", 177, this.h - 119, 188, 66, () => settle(true));
     }
     scroll(y = 156) {
       this.panel = scroller(this.root, y, this.h - y - 26);
@@ -2949,9 +3064,12 @@
             this.dialog("成长点不足", "完成任务可以获得成长点", "去看任务", () => this.go("tasks"));
             return;
           }
+          const previous = this.game.quest;
           if (this.game.upgrade(key)) {
+            this.queueAdvance(previous);
             this.platform.sound();
             this.render();
+            if (this.modal) return;
             const next = this.root.getChildByName("ability:" + key);
             if (next) this.feedback.pulse(next, 0.04);
             const copy = label + "  " + level + "级 → " + this.game.s.stats[key] + "级";
@@ -3169,6 +3287,20 @@
       }
       return b;
     }
+    confirmGear(e, purchased) {
+      this.dialog(e.name, e.benefit + "\n价格：" + e.price + " 金币", "确认购买", () => {
+        const previous = this.game.quest;
+        if (!this.game.buyEquipment(e.id)) return;
+        this.queueAdvance(previous);
+        this.remember();
+        this.platform.sound();
+        this.render();
+        if (this.modal) return;
+        if (this.screen === "equipment" && this.game.quest?.gearId === e.id) {
+          this.dialog("已装备" + e.name, this.game.quest.title, "去创作", () => this.go("phone"), "稍后再拍");
+        } else purchased?.();
+      }, "暂不购买");
+    }
     equipment() {
       const panel = this.scroll(78), s = this.game.s;
       panel.height = this.h - 86;
@@ -3194,11 +3326,7 @@
         fitLabel(item, e.benefit, 6, titleY + (compact ? 19 : 22), 159, 17, compact ? 12 : 13, "#895e48");
         const threshold = num(e.fans).replace(/\.00(?=万|亿)/, "");
         const label = owned ? "已装备" : status === "locked" ? threshold + "粉丝解锁" : status === "short" ? "还差 " + num(e.price - s.wallet) : num(e.price) + " 购买";
-        const purchase = () => this.dialog(e.name, e.benefit + "\n价格：" + e.price + " 钱币\n购买后从下一条作品开始生效。", "确认购买", () => {
-          if (!this.game.buyEquipment(e.id)) return;
-          this.remember();
-          this.platform.sound();
-          this.render();
+        const purchase = () => this.confirmGear(e, () => {
           this.hint("新装备已摆进房间");
           if (this.platform.reducedMotion) return;
           const cx = 16 + 4 + index % 2 * 178 + 85;
@@ -3210,7 +3338,7 @@
               star.alpha = 1 - p * p;
             }, () => star.destroy(), k * 45);
           }
-        }, "暂不购买");
+        });
         const w = owned ? 133 : 147;
         this.gearAction(item, "buy:" + e.id, (171 - w) / 2, buttonY, w, buttonH, status, label, status === "buy" ? purchase : void 0);
       });
@@ -3218,10 +3346,14 @@
     /** Keep the comparison separate from the shop grid and reserve both captions. */
     roomUpgrade() {
       const h = this.h, s = this.game.s, tier = s.studio.tier, next = ROOMS[tier + 1];
-      back(this.root, () => this.go("equipment"));
+      back(this.root, () => this.go(this.roomGoal ? "tasks" : "equipment"));
       const tab = plate(this.root, 63, 12, 173, 49);
       fitLabel(tab, "房间升级", 0, 0, 173, 49, 26);
-      action(this.root, "equipment-tasks", "升级补助", 255, 13, 124, 47, () => this.go("tasks"), true, "pill", 17);
+      const grant = this.game.tasks.ledger.find((t) => t.id.startsWith("support_") && t.status === "ready");
+      action(this.root, "equipment-tasks", grant ? "领取补助" : "成长目标", 255, 13, 124, 47, () => {
+        if (grant) this.claimTasks("stage_" + grant.target);
+        else this.openGuide();
+      }, true, "pill", 17);
       const top = 78, footer = h - 183, space = footer - top - 18;
       const before = Math.round(space * 0.448);
       const preview = (index, y, height) => {
@@ -3269,13 +3401,22 @@
       if (next) {
         const eligible = s.fans >= next.fans && s.wallet >= next.price;
         const status = plate(this.root, 54, footer + 53, 282, 36);
-        fitLabel(status, num(next.fans) + " 粉丝  ·  " + num(next.price) + " 钱币", 4, 0, 274, 36, 17);
+        const need = s.fans < next.fans ? "还差" + num(next.fans - s.fans) + "粉丝" : s.wallet < next.price ? "还差" + num(next.price - s.wallet) + "金币" : "";
+        const note = this.roomGoal > next.tier ? "先升" + next.name : num(next.fans) + " 粉丝";
+        fitLabel(status, (need || note) + "  ·  " + num(next.price) + " 金币", 4, 0, 274, 36, 17);
         const buy = action(this.root, "buy-room", "升级房间", 55, h - 93, 280, 88, () => {
           if (this.screen !== "upgrade" || this.game.s.studio.tier !== tier) return;
-          if (this.game.upgradeRoom()) {
-            this.platform.sound("viral");
+          if (!this.game.upgradeRoom()) return;
+          this.platform.sound("viral");
+          if (!this.roomGoal && this.game.quest?.roomTier !== next.tier) {
             this.go("room");
+            return;
           }
+          if (next.tier < this.roomGoal) {
+            this.go("upgrade");
+            return;
+          }
+          this.openGuide();
         }, eligible, "action", 30);
         if (!eligible) buy.alpha = 0.75;
       } else {
@@ -3283,9 +3424,139 @@
         action(this.root, "room-return", "回房间", 108, h - 88, 174, 72, () => this.go("room"));
       }
     }
+    // Keep both actions visible. Break at a clause boundary before fitting the type.
+    taskLabel(parent, value, x, y, w, h, size) {
+      let lines = value;
+      if (value.includes("升级为")) lines = value.replace("升级为", "\n升级为");
+      else if (value.endsWith("拍1条视频并结算")) lines = value.replace("拍1条视频并结算", "\n拍1条视频并结算");
+      else if (value.includes("，")) lines = value.replace("，", "，\n");
+      else if (value.length * size > w && value.includes("结算1条作品") && value.indexOf("结算") > 2)
+        lines = value.replace("结算1条作品", "\n结算1条作品");
+      else if (w < 140 && value.length * size > w && value.length > 8)
+        lines = value.replace(/^(今天结算|今天剪辑时|手动升级|结算2种|累计获得)/, "$1\n");
+      const label = fitLabel(parent, lines, x, y, w, h, size);
+      label.leading = 1;
+      return label;
+    }
+    openGuide() {
+      this.tab = "growth";
+      this.historyOpen = false;
+      this.go("tasks");
+    }
+    // Consume the notice once, after any simultaneous milestone celebration.
+    // The active objective itself is derived from saved progress on every render.
+    queueAdvance(previous) {
+      if (!previous) return;
+      const after = this.game.tasks;
+      if (after.growth[0]?.id === previous.id) return;
+      const rows = previous.id.startsWith("fan_") ? after.milestones : after.ledger;
+      if (!rows.some((t) => t.id === previous.id && t.complete)) return;
+      const prize = previous.workReward ? "首创奖励已到账" : previous.id.startsWith("fan_") ? "里程碑奖励可领取" : "可领取 " + this.prize(previous);
+      this.advance = { title: previous.title, prize, graduated: previous.id === "use_computer" };
+    }
+    showAdvance() {
+      const done = this.advance, next = this.game.quest;
+      this.advance = null;
+      const title = done.graduated ? "基础教学完成" : next ? "目标完成" : "成长目标全部完成";
+      const copy = done.title + "\n" + done.prize + (next ? "\n\n下一步 · " + next.title : "");
+      const here = this.screen === "tasks" && this.tab === "growth" && !this.historyOpen;
+      if (here || !next) this.dialog(title, copy, "知道了");
+      else this.dialog(title, copy, "查看目标", () => this.openGuide(), this.screen === "phone" ? "继续创作" : "稍后再看");
+    }
+    prize(t) {
+      return [t.coins && t.coins + "金币", t.points && t.points + "成长点", t.badge && "徽章"].filter(Boolean).join(" · ");
+    }
+    goalFooter(ready) {
+      const toggle = () => {
+        this.historyOpen = !this.historyOpen;
+        this.positions["tasks:growth"] = 0;
+        this.render();
+      };
+      const label = this.historyOpen ? "返回当前目标" : "成长记录与挑战";
+      const separate = ready > 0 && (this.historyOpen || this.game.quest?.action !== "collect");
+      action(this.root, "growth-history", label, separate ? 32 : 87, this.h - 74, separate ? 154 : 216, 55, toggle, true, "pill", 17);
+      if (separate) action(this.root, "claim-all", "领取奖励 · " + ready + "项", 192, this.h - 74, 166, 55, () => this.claimTasks("all"), true, "gold", 17);
+    }
+    goalIcon(card, t, x, y) {
+      if (t.roomTier) image(card, "resources/morning-equipment.webp", x, y + 6, 70, 57);
+      else if (t.gearId === "tripod") chip(card, "tripod", x + 3, y + 2, 64, 65);
+      else if (t.gearId) picture(card, t.gearId === "camera" ? "filming" : t.gearId, x, y, 70, 70);
+      else if (t.id.startsWith("fan_")) chip(card, "fans", x + 2, y + 6, 65, 56);
+      else sprite(card, t.id === "topic" ? "palette" : t.id === "upgrade" ? "plus" : "slate", x, y + 2, 70, 66, 16);
+    }
+    currentGoal(t, y, height, ready) {
+      const h = Math.min(399, height - 8);
+      const card = sheet(this.root, 31, y + 3, 328, h, "task:" + t.id + ":progress");
+      const tight = h < 337;
+      const head = tight ? 41 : 52;
+      const actionH = tight ? 56 : 67;
+      const actionY = h - actionH - (tight ? 12 : 18);
+      const tag = plate(card, 17, 12, 142, tight ? 28 : 33, "#ffedc9");
+      fitLabel(tag, t.label, 2, 0, 138, tag.height, 16, "#8a4e28");
+      const phase = t.step || (t.id === "topic" || t.id === "works" ? t.current + " / " + t.target : "");
+      if (phase) fitLabel(card, phase, 159, 11, 156, tag.height, 16, t.action === "collect" || phase.startsWith("还差") ? "#af4337" : "#456b3d");
+      this.goalIcon(card, t, 17, head + 6);
+      const lines = t.title.replace("升级为", "\n升级为").replace(/(.+)拍1条视频并结算/, "$1\n拍1条视频并结算");
+      const title = fitLabel(card, lines, 94, head, 218, 79, tight ? 22 : 24);
+      title.align = "left";
+      title.leading = 4;
+      title.name = "task-title:" + t.id;
+      const rule = head + 80;
+      for (let x = 20; x < 303; x += 10) card.graphics.drawLine(x, rule, x + 5, rule, "#e4bb91", 1.4);
+      const amountY = actionY - (tight ? 36 : 43);
+      const instruction = fitLabel(card, t.instruction, 17, rule + 2, 294, amountY - rule - 2, tight ? 16 : 17, "#734632");
+      instruction.leading = tight ? 3 : 6;
+      instruction.name = "goal-instruction";
+      const buying = t.action === "equipment";
+      const prize = (t.action === "collect" ? "完成后奖励 " : "奖励 ") + this.prize(t);
+      if (buying) {
+        chip(card, "coin", 30, amountY + 4, 23, 23);
+        fitLabel(card, t.price + " 金币", 54, amountY, 91, 31, 17, "#8a501e");
+        fitLabel(card, prize, 140, amountY, 166, 31, 17, "#537438");
+      } else {
+        const reward = t.subsidy ? "含补助 " + (t.coins + t.subsidy) + "金币 · " + t.points + "成长点" : prize;
+        fitLabel(card, reward, 17, amountY, 294, 31, 17, "#537438");
+      }
+      action(card, "task-go:" + t.id, t.caption, 54, actionY, 220, actionH, () => this.followTask(t), true, "action", 24);
+      this.goalFooter(ready);
+    }
+    followTask(t) {
+      if (this.game.s.active) {
+        this.go(this.phase());
+        return;
+      }
+      if (t.action === "collect") {
+        this.claimTasks("all");
+        return;
+      }
+      if (t.action === "equipment" && t.roomTier) {
+        this.roomGoal = t.roomTier;
+        this.go("upgrade");
+        return;
+      }
+      if (t.action === "equipment" && t.gearId) {
+        const gear = EQUIPMENT.find((e) => e.id === t.gearId);
+        if (!gear) return;
+        if (gear.price > this.game.s.wallet || this.game.s.studio.gear[gear.id]) {
+          this.render();
+          return;
+        }
+        this.confirmGear(gear);
+        return;
+      }
+      if (t.id === "topic" || t.id.endsWith("_topics")) {
+        const done = new Set(t.id === "topic" ? this.game.s.works.map((w) => w.topicId) : this.game.s.tasks.daily.topics);
+        const fresh = TOPICS.find((topic) => !done.has(topic.id));
+        if (done.size && fresh) this.selectedTopic = fresh.id;
+      }
+      this.go(t.action);
+    }
     tasks() {
-      const list = this.game.tasks[this.tab];
-      const finished = list.length > 0 && list.every((t) => t.status === "claimed");
+      const groups = this.game.tasks;
+      const growth = this.tab === "growth";
+      const history = growth && this.historyOpen;
+      const list = history ? groups.ledger.filter((t) => t.id === "score" || t.status !== "progress") : this.tab === "milestones" ? milestoneRows(groups) : groups[this.tab];
+      const finished = !history && list.every((t) => t.status === "claimed");
       const inset = Math.max(0, Math.min(37, Math.round((this.h - 705) * 0.28)));
       const art = this.tab === "growth" ? "goals" : this.tab === "daily" ? "journal" : "milestones";
       const medal = this.tab === "milestones";
@@ -3300,7 +3571,7 @@
       const journalH = journalW * 1007 / 1561;
       const bookY = finished ? Math.ceil(62 + journalH + inset * 0.4) : Math.ceil(top + bannerH + gap);
       const ready = this.game.readyTaskCount;
-      const showClaim = !finished || ready > 0;
+      const showClaim = growth || !finished || ready > 0;
       const footer = showClaim ? 86 : 16;
       const bookH = this.h - bookY - footer - (this.tab === "daily" ? 36 : 0);
       if (finished) {
@@ -3335,12 +3606,17 @@
       for (const [i, [id, normal, active]] of tabArt.entries()) {
         const b = button(this.root, "tab:" + id, "", left, finished ? bookY - 51 : 83 + inset, widths[i], 47, () => {
           this.remember();
+          this.historyOpen = false;
           this.tab = id;
           this.render();
         });
         b.graphics.clear();
         print(b, id === this.tab ? active : normal, 0, 0, b.width, b.height, true);
         left += b.width + 2;
+      }
+      if (growth && !history && !finished) {
+        this.currentGoal(groups.growth[0], bookY, bookH, ready);
+        return;
       }
       const panel = new Laya.Panel();
       panel.name = "scroll";
@@ -3354,8 +3630,9 @@
       this.panel = panel;
       const scrollbar = panel.vScrollBar;
       scrollbar?.on(Laya.Event.CHANGE, panel, this.renderer.wake);
+      const scrollTo = this.positions["tasks:" + this.tab] || 0;
       Laya.timer.callLater(this, () => {
-        if (!panel.destroyed && scrollbar) scrollbar.value = this.positions[this.screen + ":" + this.tab] || 0;
+        if (!panel.destroyed && scrollbar) scrollbar.value = scrollTo;
       });
       let y = 0;
       if (this.tab === "daily") {
@@ -3392,7 +3669,11 @@
       const rowHeight = Math.max(smallJournal ? 86 : 94, Math.min(130, Math.floor((panel.height - 3 * rowGap) / 3)));
       const compact = rowHeight < 108;
       const rowWidth = 326;
-      for (const t of sortTasksForDisplay(this.game.tasks[this.tab])) {
+      if (history) {
+        fitLabel(panel, "成长记录与挑战", pageX, 0, 324, 36, 19);
+        y = 38;
+      }
+      for (const t of sortTasksForDisplay(list)) {
         const done = t.status === "claimed";
         const card = new Laya.Sprite();
         card.name = "task:" + t.id + ":" + t.status;
@@ -3404,13 +3685,19 @@
         if (t.id.startsWith("fan_")) {
           print(card, "sprig", -8, rowHeight - 38, 36, 34);
           picture(card, t.target >= 1e5 ? "gold" : t.target >= 1e4 ? "silver" : t.target >= 1e3 ? "gold" : "bronze", -11, (rowHeight - 89) / 2, 89, 89);
-        } else sprite(card, art2, 9, (rowHeight - 53) / 2, 57, 53, 15);
-        const reward = t.workReward ? t.coins + "金币 · 结算领取" : [t.coins && t.coins + "金币", t.points && t.points + "成长点", t.badge && "徽章"].filter(Boolean).join(" · ");
+        } else if (t.roomTier) image(card, "resources/morning-equipment.webp", 7, (rowHeight - 48) / 2, 58, 48);
+        else if (t.gearId === "tripod") chip(card, "tripod", 12, (rowHeight - 50) / 2, 50, 50);
+        else if (t.gearId) picture(card, t.gearId === "camera" ? "filming" : t.gearId, 8, (rowHeight - 57) / 2, 58, 57);
+        else sprite(card, art2, 9, (rowHeight - 53) / 2, 57, 53, 15);
+        const reward = t.workReward ? t.coins + "金币 · 结算领取" : this.prize(t);
         const detail = button(card, "task-info:" + t.id, "", 3, 2, 212, rowHeight - 4, () => {
           this.dialog(t.title, t.description + "\n" + reward, "知道了");
         });
         detail.graphics.clear();
-        const title = fitLabel(card, t.title, 70, compact ? 6 : 11, 188, 30, compact ? 18 : 20);
+        const twoLines = t.title.includes("，") || t.title.length > 10 && t.title.endsWith("结算1条作品");
+        const title = this.taskLabel(card, t.title, 70, compact ? 6 : 9, 190, twoLines ? compact ? 37 : 45 : 30, compact ? 17 : 20);
+        if (twoLines) title.leading = -2;
+        title.name = "task-title:" + t.id;
         title.align = "left";
         const hint = print(card, "question", 275, compact ? 6 : 13, 23, 25);
         hint.name = "condition-hint";
@@ -3418,7 +3705,7 @@
           this.dialog(t.title, t.description + "\n" + reward, "知道了");
         });
         prompt.graphics.clear();
-        const countY = Math.round(rowHeight * 0.67);
+        const countY = twoLines ? Math.max(compact ? 68 : 84, rowHeight - (compact ? 25 : 32)) : Math.round(rowHeight * 0.67);
         const barW = medal ? 60 : 80;
         const bar = box(card, 70, countY, barW, 15, "#e7cbb4", 7);
         const ratio = Math.max(0, Math.min(1, t.current / t.target));
@@ -3431,16 +3718,22 @@
         fitLabel(card, num(Math.min(t.current, t.target)) + "/" + target, 76 + barW, countY - 8, 141 - barW, 30, 17);
         const actionH = compact ? 36 : 41, actionY = rowHeight - actionH - 7;
         if (reward) {
-          const amount = fitLabel(card, reward, 70, compact ? 30 : 39, compact ? 148 : 178, compact ? 21 : 23, compact ? 15 : 17, "#76432f");
+          const rewardY = twoLines ? compact ? 46 : 60 : compact ? 30 : 39;
+          const amount = fitLabel(card, reward, 70, rewardY, twoLines || compact ? 147 : 178, compact ? 20 : 23, compact ? 15 : 17, "#76432f");
           amount.align = "left";
         }
-        if (t.status === "ready") action(card, "claim-task:" + t.id, "领取", 221, actionY, 94, actionH, () => this.claimTasks(t.id), true, "gold", 17);
+        if (t.status === "ready") action(card, "claim-task:" + t.id, "领取", 221, actionY, 94, actionH, () => this.claimTasks(t.claimId || t.id), true, "gold", 17);
         else if (t.status === "progress") {
-          const action2 = action(card, "task-go:" + t.id, "去完成", 221, actionY, 94, actionH, () => this.go(t.action), true, "pill", 17);
+          const caption = t.action === "equipment" ? t.roomTier ? "去升级" : "去购买" : t.action === "growth" ? "去升级" : "去创作";
+          const action2 = action(card, "task-go:" + t.id, caption, 221, actionY, 94, actionH, () => this.followTask(t), true, "pill", 17);
           action2.mouseEnabled = this.game.unlocked || t.action === "phone";
           action2.alpha = action2.mouseEnabled ? 1 : 0.5;
         } else centered(card, done ? "✓ 已领取" : statuses[t.status], 216, actionY, 101, 15, "#37643b", true, 30);
         y += rowHeight + rowGap;
+      }
+      if (growth) {
+        this.goalFooter(ready);
+        return;
       }
       if (!showClaim) return;
       const label = ready ? "一键领取" : "暂无待领奖励";
@@ -3457,10 +3750,10 @@
     }
     claimTasks(id) {
       const groups = this.game.tasks;
-      const task = [...groups.growth, ...groups.daily, ...groups.milestones].find((t) => t.id === id);
+      const task = id.startsWith("stage_") ? milestoneRows(groups).find((t) => t.claimId === id) : [...groups.ledger, ...groups.daily, ...groups.milestones].find((t) => t.id === id);
       const reward = this.game.claimTasks(id);
       if (!reward) return;
-      this.remember();
+      this.positions["tasks:" + this.tab] = 0;
       this.platform.sound("viral");
       this.rewardSummary = {
         kind: "task",
@@ -3470,7 +3763,8 @@
         points: reward.points,
         count: reward.count
       };
-      this.render();
+      if (this.screen === "upgrade") this.go("upgrade");
+      else this.render();
     }
     promotion() {
       const reached = this.game.s.studio.celebrations;
@@ -3599,7 +3893,9 @@
       illustration.mask = clip;
       const headline = plate(card, 65, 63, 230, 53);
       sprite(headline, "check", 6, 8, 38, 38, 19);
-      fitLabel(headline, summary.title, 43, 0, 178, 53, 23).name = "reward-task-name";
+      const taskName = this.taskLabel(headline, summary.title, 43, 0, 178, 51, 20);
+      taskName.name = "reward-task-name";
+      taskName.leading = -2;
       print(card, "leafCorner", 6, 346, 65, 57);
       const bud = print(card, "daisy", 296, 349, 58, 50);
       bud.x += bud.width;

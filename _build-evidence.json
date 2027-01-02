@@ -2,11 +2,11 @@
   "gameVersion": "1.6.2",
   "engine": "LayaAir",
   "engineVersion": "3.4.0",
-  "builtAt": "2027-01-01T07:06:50.861Z",
+  "builtAt": "2027-01-02T10:22:24.037Z",
   "officialBuild": true,
   "browserSmokePassed": true,
   "platformSmokePassed": true,
-  "visualSmokePassed": true,
+  "visualSmokePassed": false,
   "files": [
     {
       "path": "Scene.ls",
@@ -30,8 +30,8 @@
     },
     {
       "path": "js/bundle.js",
-      "bytes": 180188,
-      "sha256": "cbb2c1bc44b6915c2166fc0e3d412f0569a47488daeb6e5116c8a3b35b0c0557"
+      "bytes": 195730,
+      "sha256": "e1ae1ed6ac29259bbc997f4d3236be8623a6f7ead3cc40865bcaaf5bb6eca10a"
     },
     {
       "path": "js/index.js",
@@ -539,7 +539,7 @@
       "height": 667
     }
   ],
-  "browserSmokeAt": "2027-01-01T07:11:24.051Z",
+  "browserSmokeAt": "2027-01-02T10:26:59.706Z",
   "smoke": {
     "framePixels": true,
     "characterPixels": true,
@@ -579,23 +579,7 @@
     ],
     "sdkDeviceValidated": false
   },
-  "platformSmokeAt": "2027-01-01T07:12:37.039Z",
-  "visualSmoke": {
-    "profiles": [
-      "390x844",
-      "375x667-dpr2",
-      "desktop"
-    ],
-    "characterPixels": true,
-    "primaryActions": true,
-    "originalComparison": false,
-    "approvedArtDirection": true,
-    "navigationCycles": 18,
-    "feedbackStates": 5,
-    "countTween": true,
-    "retainedFeed": true,
-    "transientCleanup": true
-  },
+  "platformSmokeAt": "2027-01-02T10:27:54.065Z",
   "navigationPerformancePassed": true,
   "navigationPerformance": {
     "budgetMs": 50,
@@ -608,20 +592,20 @@
           {
             "cycles": 0,
             "p95": 16.800000000000182,
-            "idleDraws": 1,
+            "idleDraws": 0,
             "resources": 44
           },
           {
             "cycles": 18,
-            "p95": 16.700000000000728,
+            "p95": 33.30000000000109,
             "idleDraws": 0,
-            "resources": 118
+            "resources": 108
           },
           {
             "cycles": 36,
-            "p95": 16.80000000000291,
-            "idleDraws": 2,
-            "resources": 118
+            "p95": 33.39999999999782,
+            "idleDraws": 1,
+            "resources": 108
           }
         ]
       },
@@ -630,21 +614,21 @@
         "checkpoints": [
           {
             "cycles": 0,
-            "p95": 33.29999999999927,
-            "idleDraws": 1,
+            "p95": 16.800000000000182,
+            "idleDraws": 0,
             "resources": 44
           },
           {
             "cycles": 18,
-            "p95": 16.700000000004366,
-            "idleDraws": 0,
-            "resources": 118
+            "p95": 16.80000000000291,
+            "idleDraws": 2,
+            "resources": 108
           },
           {
             "cycles": 36,
-            "p95": 16.80000000000291,
+            "p95": 50,
             "idleDraws": 2,
-            "resources": 118
+            "resources": 108
           }
         ]
       },
@@ -654,20 +638,20 @@
           {
             "cycles": 0,
             "p95": 16.700000000000728,
-            "idleDraws": 1,
+            "idleDraws": 0,
             "resources": 44
           },
           {
             "cycles": 18,
-            "p95": 16.700000000000728,
+            "p95": 33.30000000000109,
             "idleDraws": 0,
-            "resources": 118
+            "resources": 108
           },
           {
             "cycles": 36,
-            "p95": 16.700000000004366,
-            "idleDraws": 0,
-            "resources": 118
+            "p95": 16.799999999999272,
+            "idleDraws": 2,
+            "resources": 108
           }
         ]
       }
